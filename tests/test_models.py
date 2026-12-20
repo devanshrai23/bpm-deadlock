@@ -110,3 +110,86 @@ def test_complex_case_rounds():
     assert [r["Sound"] for r in rows] == ["no", "no", "no", "yes", "yes"]
     assert rows[0]["Dead transitions"] > 0          # defects hidden behind the first ones
     assert d["round3"][3]["maximally_permissive"]   # the control place keeps every good state
+
+
+# ---- regression tests for edge cases not covered by the bundled models -------------------
+from src.simulate import run_cases  # noqa: E402
+
+_HEAD = ('<?xml version="1.0" encoding="UTF-8"?>'
+         '<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" id="d"><process id="p">')
+
+
+def _bpmn(elements, flows, extra_flows="", process_doc=""):
+    doc = f"<documentation>{process_doc}</documentation>" if process_doc else ""
+    fl = "".join(f'<sequenceFlow id="f{i}" sourceRef="{a}" targetRef="{b}"/>' for i, (a, b) in enumerate(flows))
+    return _HEAD + doc + elements + fl + extra_flows + "</process></definitions>"
+
+
+def _task(tid, doc=""):
+    return f'<task id="{tid}" name="{tid}"><documentation>{doc}</documentation></task>' if doc \
+        else f'<task id="{tid}" name="{tid}"/>'
+
+
+def test_truncated_with_improper_completion_is_unsound():
+    """A loop that restarts an AND-split puts a second token in the end place long before the
+    state limit is hit. That is a definite violation, so the verdict must be unsound."""
+    xml = _bpmn('<startEvent id="s"/><parallelGateway id="sp"/><exclusiveGateway id="mg"/><endEvent id="e"/>'
+                + _task("A") + _task("B"),
+                [("s", "mg"), ("mg", "sp"), ("sp", "A"), ("sp", "B"), ("A", "mg"), ("B", "e")])
+    r = analyse(bpmn_to_petri(parse_bpmn(xml)))
+    assert r["truncated"] and not r["proper_completion"]
+    assert r["verdict"] == "unsound"
+
+
+def test_atomic_acquire_is_not_p6():
+    """A task that takes both resources in one step cannot cause a circular wait,
+    whatever order it lists them in."""
+    xml = _bpmn('<startEvent id="s"/><parallelGateway id="sp"/><parallelGateway id="jn"/><endEvent id="e"/>'
+                + _task("a1", "acquire: r1, r2") + _task("a2", "release: r1, r2")
+                + _task("b1", "acquire: r2, r1") + _task("b2", "release: r1, r2"),
+                [("s", "sp"), ("sp", "a1"), ("a1", "a2"), ("a2", "jn"),
+                 ("sp", "b1"), ("b1", "b2"), ("b2", "jn"), ("jn", "e")],
+                process_doc="resources: r1=1, r2=1")
+    out = run_pipeline(xml)
+    assert out["result"]["sound"]
+    assert "P6" not in {i["code"] for i in out["issues"]}
+
+
+def test_unannotated_branch_gets_the_remaining_probability():
+    """'prob: 0.3' on one of two branches leaves 0.7 for the other, not a weight of 1."""
+    xml = _bpmn('<startEvent id="s"/><exclusiveGateway id="g"/><exclusiveGateway id="j"/><endEvent id="e"/>'
+                + _task("A", "time: 1") + _task("B", "time: 1"),
+                [("s", "g"), ("g", "B"), ("A", "j"), ("B", "j"), ("j", "e")],
+                extra_flows='<sequenceFlow id="fa" sourceRef="g" targetRef="A">'
+                            '<documentation>prob: 0.3</documentation></sequenceFlow>')
+    net = bpmn_to_petri(parse_bpmn(xml))
+    probs = {t.label: t.prob for t in net.transitions.values() if t.label.startswith("XOR-split:")}
+    assert probs == pytest.approx({"XOR-split: fa": 0.3, "XOR-split: f1": 0.7})
+    share = run_cases(net, 4000)["fire_counts"]["A"]
+    assert 0.27 < share < 0.33
+
+
+def test_bad_probabilities_give_warnings():
+    xml = _bpmn('<startEvent id="s"/><exclusiveGateway id="g"/><exclusiveGateway id="j"/><endEvent id="e"/>'
+                + _task("A") + _task("B"),
+                [("s", "g"), ("A", "j"), ("B", "j"), ("j", "e")],
+                extra_flows='<sequenceFlow id="fa" sourceRef="g" targetRef="A"><documentation>prob: abc'
+                            '</documentation></sequenceFlow><sequenceFlow id="fb" sourceRef="g" targetRef="B">'
+                            '<documentation>prob: 0.5</documentation></sequenceFlow>')
+    model = parse_bpmn(xml)
+    assert any("not a number" in w for w in model.warnings)
+    bpmn_to_petri(model)   # must not crash on the bad value
+
+
+def test_split_fix_writes_valid_parallel_gateway():
+    """Turning an XOR-split into an AND-split must drop its default flow and the branch conditions."""
+    from src.prevention import fix_gateways
+    xml = _bpmn('<startEvent id="s"/><exclusiveGateway id="g" default="fb"/><parallelGateway id="j"/>'
+                '<endEvent id="e"/>' + _task("A") + _task("B"),
+                [("s", "g"), ("A", "j"), ("B", "j"), ("j", "e")],
+                extra_flows='<sequenceFlow id="fa" sourceRef="g" targetRef="A"><conditionExpression>${x}'
+                            '</conditionExpression></sequenceFlow><sequenceFlow id="fb" sourceRef="g" targetRef="B"/>')
+    new_xml, changes = fix_gateways(xml, [{"auto_fix": {"node": "g", "new_kind": "and"}}])
+    assert changes
+    assert "default=" not in new_xml and "conditionExpression" not in new_xml
+    assert run_pipeline(new_xml)["result"]["sound"]

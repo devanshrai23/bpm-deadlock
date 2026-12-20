@@ -22,6 +22,7 @@ def fix_gateways(xml_text, issues, labels=None):
         af = iss.get("auto_fix")
         if af:
             targets[af["node"]] = af["new_kind"]
+    now_parallel = set()
     for el in root.iter():
         nid = el.get("id")
         if nid in targets and el.tag.endswith("Gateway"):
@@ -30,8 +31,16 @@ def fix_gateways(xml_text, issues, labels=None):
             if old != new:
                 el.tag = f"{{{NS}}}{new}"
                 el.attrib.pop("gatewayDirection", None)
+                if new == "parallelGateway":
+                    # a parallel gateway has no default flow and its outgoing flows no conditions
+                    el.attrib.pop("default", None)
+                    now_parallel.add(nid)
                 name = (labels or {}).get(nid) or el.get("name") or nid
                 changes.append(f"Gateway '{name}': {old} → {new}")
+    for flow in root.iter(f"{{{NS}}}sequenceFlow"):
+        if flow.get("sourceRef") in now_parallel:
+            for cond in flow.findall(f"{{{NS}}}conditionExpression"):
+                flow.remove(cond)
     new_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
     return new_xml, changes
 

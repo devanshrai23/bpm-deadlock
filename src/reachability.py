@@ -109,7 +109,11 @@ def analyse(net, max_states=MAX_STATES):
     sound = option_to_complete and proper and not dead_transitions and not rg.unbounded
     unsafe_flows = sorted({p for m in rg.markings for p, n in m.items()
                            if n > 1 and net.places[p].kind == "flow"})
-    if rg.truncated and not problems:
+    # A dead marking or an improper completion found in the explored part is a definite
+    # violation. Without one, a search cut short by a limit proves nothing either way.
+    if problems or not proper:
+        verdict = "unsound"
+    elif rg.truncated or rg.unbounded:
         verdict = "inconclusive"
     else:
         verdict = "sound" if sound else "unsound"

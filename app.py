@@ -216,8 +216,14 @@ def page_detection(name, xml, out):
              "Holds": yes_no(res["safe"])},
         ])
         st.dataframe(checks, hide_index=True, width="stretch")
-        if res["truncated"]:
-            st.warning("The state limit was reached, so the result is inconclusive rather than unsound.")
+        if res["truncated"] or res["unbounded"]:
+            limit = "state limit" if res["truncated"] else "token limit for one place"
+            if res["verdict"] == "inconclusive":
+                st.warning(f"The {limit} was reached before any error was found, so the result is "
+                           "inconclusive rather than unsound.")
+            else:
+                st.warning(f"The {limit} was reached, but the explored states already contain an error, "
+                           "so the model is not sound.")
         if res["unsafe_flows"]:
             st.caption("Flows that can hold two tokens: " +
                        ", ".join(net.places[p].label for p in res["unsafe_flows"]))

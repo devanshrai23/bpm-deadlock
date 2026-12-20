@@ -58,6 +58,45 @@ class BpmnModel:
         return n.kind
 
 
+def branch_probabilities(model, node_id):
+    """Probability of each outgoing flow of an XOR-split, as {flow_id: p}, plus warnings.
+
+    Flows annotated with 'prob:' keep their value. Unannotated flows share what is left
+    of 1 equally, so 'prob: 0.3' on one of two branches gives the other 0.7. With no
+    annotation at all every branch gets weight 1, i.e. all are equally likely.
+    """
+    outs = model.outgoing(node_id)
+    given, warnings = {}, []
+    label = model.label(node_id)
+    for f in outs:
+        raw = f.doc.get("prob")
+        if raw is None:
+            continue
+        try:
+            p = float(raw)
+        except ValueError:
+            warnings.append(f"Flow '{f.id}' after '{label}': 'prob: {raw}' is not a number and was ignored.")
+            continue
+        if p < 0:
+            warnings.append(f"Flow '{f.id}' after '{label}': negative probability {p} was ignored.")
+            continue
+        given[f.id] = p
+    if not given:
+        return {f.id: 1.0 for f in outs}, warnings
+    total = sum(given.values())
+    rest = [f.id for f in outs if f.id not in given]
+    if rest:
+        share = max(1.0 - total, 0.0) / len(rest)
+        if total >= 1.0:
+            warnings.append(f"Branch probabilities after '{label}' already sum to {total:g}, so its "
+                            f"unannotated branches get probability 0.")
+        return {**given, **{fid: share for fid in rest}}, warnings
+    if abs(total - 1.0) > 1e-6:
+        warnings.append(f"Branch probabilities after '{label}' sum to {total:g}, not 1; "
+                        "they are used as relative weights.")
+    return given, warnings
+
+
 def parse_doc(text):
     """'time: 20; acquire: officer' -> {'time': '20', 'acquire': 'officer'}"""
     out = {}
@@ -122,7 +161,11 @@ def parse_bpmn(xml_text):
             r, n = item.split("=", 1)
             resources[r.strip()] = int(n.strip())
 
-    return BpmnModel(proc.get("name") or proc.get("id"), nodes, flows, resources, xml_text, warnings)
+    model = BpmnModel(proc.get("name") or proc.get("id"), nodes, flows, resources, xml_text, warnings)
+    for n in nodes.values():
+        if n.kind == "xor" and len(model.outgoing(n.id)) > 1:
+            warnings.extend(branch_probabilities(model, n.id)[1])
+    return model
 
 
 def load_bpmn(path):

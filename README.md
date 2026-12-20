@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/streamlit-1.67-red)
-![Tests](https://img.shields.io/badge/tests-58%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-63%20passing-brightgreen)
 
 A process model can look correct and still let a case get stuck: a join that waits for a branch that
 never started, a loop that can't be entered, two tasks each holding the resource the other needs.
@@ -188,7 +188,7 @@ bpm-deadlock/
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                  # 58 tests
+python -m pytest -q                  # 63 tests
 python tools/complex_case.py         # round-by-round repair of C1
 python tools/benchmark_parallel.py   # parallel-branch benchmark
 python tools/crosscheck_pm4py.py     # compare soundness with pm4py

@@ -95,10 +95,13 @@ def _resource_order(model):
             continue
         seen.add((nid, held))
         n = model.nodes[nid]
-        for r in res(n, "acquire"):
-            for h in held:
+        # a task takes all the resources it lists in one step, so it only orders them
+        # after the resources held before it, never against each other
+        taken = res(n, "acquire")
+        for r in taken:
+            for h in held - set(taken):
                 order.setdefault((h, r), nid)
-            held = held | {r}
+        held = held | set(taken)
         held = held - set(res(n, "release"))
         for f in model.outgoing(nid):
             stack.append((f.tgt, held))

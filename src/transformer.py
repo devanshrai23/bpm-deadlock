@@ -1,5 +1,6 @@
 from itertools import combinations
 from .petri_net import PetriNet
+from .bpmn_parser import branch_probabilities
 
 
 def _flow_place(net, model, f):
@@ -105,12 +106,13 @@ def bpmn_to_petri(model):
                         net.arc_out(t, outs[c])
             continue
         # XOR split (or a gateway with one in / one out)
+        probs = branch_probabilities(model, n.id)[0]
         for k, p_out in enumerate(outs):
             fl = outs_flows[k] if k < len(outs_flows) else None
             branch = (fl.name or fl.id) if fl else "stuck"
             t = net.add_transition(f"t_{n.id}_out{k}", f"{label}: {branch}" if len(outs) > 1 else label,
                                    bpmn_id=n.id, silent=True,
-                                   prob=float(fl.doc.get("prob", 1)) if fl else 1.0)
+                                   prob=probs[fl.id] if fl else 1.0)
             for p in src:
                 net.arc_in(p, t)
             net.arc_out(t, p_out)
