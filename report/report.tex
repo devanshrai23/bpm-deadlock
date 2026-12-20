@@ -353,8 +353,9 @@ P6 & two resources taken in opposite orders & option to complete \\
 predecessor and firing transition for each new marking. The tool uses this information to report a witness
 trace for every dead marking other than $M_f$. A reverse search from $M_f$ checks option to complete; the other
 soundness conditions and safeness are checked on the completed graph. Exploration stops at 20\,000 markings
-or when a place holds more than 50 tokens. If a limit is reached, the verdict is \emph{inconclusive}, and
-markings with unexplored successors are not counted as dead.
+or when a place holds more than 50 tokens. If a limit is reached, markings with unexplored successors are not
+counted as dead. The verdict is then \emph{unsound} if the explored part already contains a deadlock or an
+improper completion, since these are definite violations, and \emph{inconclusive} otherwise.
 
 \subsection{Step 4: Cause Identification}
 Following~\cite{kraeuter}, we diagnose a counterexample from its final marking. The tool lists the marked
@@ -398,11 +399,12 @@ corrected models are reported as insert, delete and replace operations.
 The earlier methods do not account for task duration, so we add a timed simulation for the final model. A
 transition consumes its input tokens at task start and returns its output tokens after the specified duration,
 keeping resources occupied throughout the task. When transitions compete for a token, the simulator uses the
-configured branch probabilities. It reports the completion rate and cycle-time distribution.
+configured branch probabilities; branches without a probability share what remains of 1 equally. Every
+enabled task starts as soon as it can. The simulator reports the completion rate and cycle-time distribution.
 
 \subsection{Tool Implementation}
 \label{sec:impl}
-We implemented the tool in Python~3. Its analysis library contains approximately 1\,300 lines of code and
+We implemented the tool in Python~3. Its analysis library contains approximately 1\,200 lines of code and
 does not rely on an external process-mining or Petri-net package. The parsing, translation, analysis and repair
 steps are implemented in the project itself, which allows each result to be traced back to the relevant
 operation. Figure~\ref{fig:arch} presents the module structure, and Table~\ref{tab:mod} summarises the role of
@@ -651,7 +653,7 @@ the three fraud-branch flows whose order changes).
 \subsection{Cross-Check and Running Time}
 Because pm4py's WOFLAN check~\cite{pm4py} examines control flow only, we compared it with our control-flow
 verdicts. The tools agree on all 16 models. State-space analysis takes at most 5~ms per model; the full
-pipeline, including candidate fixes and re-analysis, takes at most 68~ms.
+pipeline, including candidate fixes and re-analysis, takes under 0.1~s.
 
 \subsection{Scalability}
 We reproduced the benchmark in~\cite{kraeuter}: an AND-split into $n$ branches of $m$ tasks, with state
@@ -685,8 +687,9 @@ M6 uses assumed durations and probabilities: 30\% of applications are high-risk,
 documents, and requested documents arrive with 80\% probability. All 1\,000 simulated cases complete. Mean
 cycle time is 62.4 minutes, the median is 50 minutes, and the 90th percentile is 78 minutes (Fig.~\ref{fig:sim}).
 The separate peaks reflect the extra time required for senior review or another document request. In M5,
-none of 1\,000 runs completed when both branches started without a control place; all completed when the
-control place was added.
+none of 1\,000 runs completed without a control place: because every enabled task starts at once, both
+branches take their first resource at time zero and the circular wait always occurs. With the control place
+added, all runs completed.
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=\columnwidth]{sim_M6.png}}
@@ -721,8 +724,9 @@ The current implementation has several limitations. It treats OR-joins in the sa
 not translate sub-processes, pools, message flows or boundary events. The hierarchical mapping in~\cite{zhang}
 handles several of these constructs, but they are outside the scope of our implementation. Each model is
 analysed as a single case. Consequently, the tool does not detect competition between separate loan
-applications that share the same officer. We also enumerate siphons from the explored state space rather than
-using the mixed-integer method in~\cite{wang}; for larger nets, that alternative may be necessary. The M6
+applications that share the same officer. We also enumerate all minimal siphons of the net and keep those
+emptied in a dead marking, rather than using the mixed-integer method in~\cite{wang}. The number of minimal
+siphons can grow exponentially with the size of the net, so for larger nets that alternative may be necessary. The M6
 durations and probabilities are assumptions rather than measurements from an operational process. Finally,
 P4 cannot be repaired automatically because the correct recovery path depends on a business decision about
 how the case should proceed.
@@ -744,7 +748,6 @@ models. Third, replaying each witness trace directly on the BPMN diagram, as in~
 the diagnosis easier to interpret for users who are not familiar with Petri nets.
 
 \section*{Acknowledgment}
-% Draft acknowledgment: keep, edit or remove it according to your course's policy.
 We thank the course instructor and teaching assistant of the
 Business Process Management course for their feedback, particularly
 their suggestions to explore recent literature and examine a process
