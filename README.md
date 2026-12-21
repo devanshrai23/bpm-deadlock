@@ -24,7 +24,7 @@ get stuck, explains why, repairs the model, and checks the repaired version agai
 - [Results](#results)
 - [Project structure](#project-structure)
 - [Testing and reproducing the results](#testing-and-reproducing-the-results)
-- [Deployment](#deployment)
+- [Citing](#citing)
 - [References](#references)
 - [Team](#team)
 
@@ -82,7 +82,7 @@ the XML.
 | Step | What happens | Code |
 |---|---|---|
 | 1. Model | The BPMN XML is parsed into nodes, flows and annotations. | `src/bpmn_parser.py` |
-| 2. Petri net | Each sequence flow becomes a place and each task a transition. AND gateways become one transition, XOR gateways one transition per branch. | `src/transformer.py`, `src/petri_net.py` |
+| 2. Petri net | Each sequence flow becomes a place and each task a transition. AND gateways become one transition, XOR gateways one transition per branch. A message flow between pools becomes a buffer place; event-based gateways, OR-joins, terminate and boundary events have their own rules. | `src/transformer.py`, `src/petri_net.py` |
 | 3a. Structural check | Searches the diagram for the error patterns below. Instant, and it also finds errors that are hidden behind other errors. | `src/structural.py` |
 | 3b. State-space analysis | Breadth-first search over all reachable states. Reports deadlocks, improper completions and unsafe flows, each with a witness trace. | `src/reachability.py` |
 | 4. Cause | Explains each dead state and finds siphons that empty in a circular wait. | `src/diagnosis.py`, `src/siphons.py` |
@@ -205,8 +205,8 @@ bpm-deadlock/
 │   └── visualize.py        Graphviz and bpmn-js drawing helpers
 ├── models/                 BPMN models
 ├── tests/                  pytest suite
-├── tools/                  model generator, figures, benchmark, cross-check
-├── results/                result tables, figures, screenshots
+├── tools/                  model and test-set generators, evaluations, figures, benchmark
+├── results/                result tables and summaries, generated test sets, app screenshots
 ├── report/                 IEEE report (LaTeX source and PDF)
 ├── static/                 bundled bpmn-js viewer
 └── .streamlit/config.toml  app theme
@@ -223,13 +223,18 @@ python tools/crosscheck_pm4py.py     # compare soundness with pm4py
 python tools/generate_testset.py     # 240 labelled models (seed 2027) in results/testset
 python tools/evaluate_testset.py     # precision, recall, repair and timing on them (about 15 min)
 python tools/multi_case.py           # several concurrent cases sharing resources
-git clone --depth 1 https://github.com/camunda/bpmn-for-research.git
+git clone --depth 1 https://github.com/camunda/bpmn-for-research.git   # not included here: research use only
 python tools/evaluate_public.py bpmn-for-research   # 3,739 public models (about 20 min)
 python tools/make_figures.py         # report figures (needs Graphviz installed)
 ```
 
 The report compiles with any LaTeX distribution that has the IEEEtran class. On Overleaf, upload
 `report/report_overleaf.zip` as a new project.
+
+## Citing
+
+If you use the tool or its evaluation data, please cite it. GitHub shows the details under
+**Cite this repository**, taken from [`CITATION.cff`](CITATION.cff).
 
 ## References
 
@@ -240,3 +245,12 @@ The report compiles with any LaTeX distribution that has the IEEEtran class. On 
 3. S. G. Wang, X. Guo, O. Karoui, M. C. Zhou, D. You, A. Abusorrah. *A Refined Siphon-Based Deadlock
    Prevention Policy for a Class of Petri Nets.* IEEE Trans. Syst., Man, Cybern.: Systems
    53(1):191–203, 2023.
+4. F. A. Armiawan, R. Sarno, K. C. Febryanto, K. R. Sungkono, F. Taufany, A. A. Sagran. *Petri Net-Based
+   Deadlock Detection for Verifying Inter-Organizational BPMN Collaboration.* EECCIS 2026, pp. 751–756.
+
+The public models come from Camunda's [BPMN for Research](https://github.com/camunda/bpmn-for-research)
+collection; the realistic models of reference 1 from its [artifact](https://github.com/timKraeuter/BPM-2024-Extended).
+
+## Team
+
+Devansh Rai, Geethika Gorakala and Abhilasha Sharma, Indian Institute of Information Technology Allahabad.
