@@ -451,7 +451,8 @@ M(S)=M(V_S)+1\ge 1
 \end{equation}
 and $S$ is never emptied. Some arcs of $V_S$ can need a weight of two or more even when every resource has
 one unit, and Wang et al.\ then split the constraint into several control places; we do not implement this
-step. In our three resource models every arc of $V_S$ has weight one, which the tool checks.
+step. In every resource model we analysed, including the generated ones, every arc of $V_S$ has weight one,
+which the tool checks.
 
 To measure the effect of a control place, we call an original-net marking \emph{good} if $M_f$ is still
 reachable from it. We project controlled-net markings onto the original places and count the good markings
