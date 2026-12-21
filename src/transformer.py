@@ -8,6 +8,30 @@ def _flow_place(net, model, f):
     return net.add_place("p_" + f.id, label, "flow")
 
 
+def _or_pairs(model):
+    """Match each OR-join with the OR-split that opens it: every branch of the split reaches exactly one
+    incoming flow of the join, and every incoming flow is reached by one branch. Returns
+    {join: (split, {branch index: incoming flow id})}. Unmatched OR-joins are left out."""
+    from .structural import _forward
+    pairs = {}
+    joins = [n for n in model.nodes.values() if n.kind == "or" and len(model.incoming(n.id)) > 1]
+    splits = [n for n in model.nodes.values() if n.kind == "or" and len(model.outgoing(n.id)) > 1]
+    for j in joins:
+        inc = {f.id for f in model.incoming(j.id)}
+        for s in splits:
+            mapping = {}
+            for k, b in enumerate(model.outgoing(s.id)):
+                hit = _forward(model, b.id, {j.id, s.id}) & inc
+                if len(hit) != 1:
+                    break
+                mapping[k] = hit.pop()
+            else:
+                if sorted(mapping.values()) == sorted(inc):
+                    pairs[j.id] = (s.id, mapping)
+                    break
+    return pairs
+
+
 def _resources_of(node, key):
     return [r.strip() for r in node.doc.get(key, "").split(",") if r.strip()]
 
@@ -52,7 +76,23 @@ def bpmn_to_petri(model, strict_messages=True):
     # a message start event with an incoming message flow creates its pool when the message arrives
     triggered = {mf.tgt for mf in model.messages.values()}
 
+    or_pairs = _or_pairs(model)
+    or_marker = {}  # (OR-split, branch subset) -> place remembering which branches it started
+    for j, (s, mapping) in or_pairs.items():
+        k = len(model.outgoing(s))
+        for size in range(1, k + 1):
+            for combo in combinations(range(k), size):
+                or_marker[(s, combo)] = place(f"or_{s}_{'_'.join(map(str, combo))}",
+                                              f"'{model.label(s)}' started branches {'+'.join(map(str, combo))}",
+                                              "internal", model.nodes[s].pool)
+    for n in model.nodes.values():
+        if n.kind == "or" and len(model.incoming(n.id)) > 1 and n.id not in or_pairs:
+            model.warnings.append(f"OR-join '{model.label(n.id)}' has no matching OR-split; "
+                                  "it is approximated as an XOR-join.")
     main = {}       # BPMN element -> transitions that perform it (they send and receive its messages)
+    sends_at = {}   # a task that both sends and receives: its first step sends, its last step receives
+    senders = {mf.src for mf in model.messages.values()}
+    receivers = {mf.tgt for mf in model.messages.values()}
     task_src = {}   # activity -> its input places (a boundary event competes for them)
     terminating = []
     for n in model.nodes.values():
@@ -103,6 +143,15 @@ def bpmn_to_petri(model, strict_messages=True):
                     net.arc_in(p, tm)
                     net.arc_out(tm, m)
                 src = [m]
+            if n.id in senders and n.id in receivers:
+                # a conversation inside one activity: it sends at its start and receives before it ends
+                busy = place("busy_" + n.id, f"during '{label}'", "internal", n.pool)
+                ts = net.add_transition(f"t_{n.id}_start", f"{label} (start)", bpmn_id=n.id)
+                for p in src:
+                    net.arc_in(p, ts)
+                net.arc_out(ts, busy)
+                sends_at[n.id] = [ts]
+                src = [busy]
             t = net.add_transition("t_" + n.id, label, bpmn_id=n.id, time=float(n.doc.get("time", 0)))
             for p in src:
                 net.arc_in(p, t)
@@ -134,6 +183,20 @@ def bpmn_to_petri(model, strict_messages=True):
                     net.arc_out(t, q)
             continue
 
+        if n.id in or_pairs:   # OR-join: wait for exactly the branches its OR-split started
+            s, mapping = or_pairs[n.id]
+            for (split, combo), marker in or_marker.items():
+                if split != s:
+                    continue
+                t = net.add_transition(f"t_{n.id}_or{'_'.join(map(str, combo))}", f"{label} (sync)",
+                                       bpmn_id=n.id, silent=True)
+                net.arc_in(marker, t)
+                for c in combo:
+                    net.arc_in(fp[mapping[c]], t)
+                for q in outs:
+                    net.arc_out(t, q)
+            continue
+
         # XOR / OR gateway
         src = ins
         if len(ins) > 1 and len(outs) > 1:   # mixed gateway: merge first, then split
@@ -160,6 +223,8 @@ def bpmn_to_petri(model, strict_messages=True):
                         net.arc_in(p, t)
                     for c in combo:
                         net.arc_out(t, outs[c])
+                    if (n.id, combo) in or_marker:
+                        net.arc_out(t, or_marker[(n.id, combo)])
             continue
         # XOR split (or a gateway with one in / one out)
         probs = branch_probabilities(model, n.id)[0]
@@ -207,7 +272,7 @@ def bpmn_to_petri(model, strict_messages=True):
             net.arc_in(pm, t)
         for mf in mfs:
             net.message_places[mf.id] = pm
-            for t in main.get(mf.src, []):
+            for t in sends_at.get(mf.src, main.get(mf.src, [])):
                 net.arc_out(t, pm)
 
     if collab:   # the case starts the pools that do not wait for a message; it ends when all started pools have

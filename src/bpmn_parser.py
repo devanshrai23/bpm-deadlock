@@ -169,8 +169,6 @@ def _parse_process(proc, nodes, flows, warnings):
         if kind is None:
             warnings.append(f"Element <{tag}> '{el.get('id')}' is not supported and was skipped.")
             continue
-        if kind == "or":
-            warnings.append(f"Inclusive (OR) gateway '{el.get('id')}': OR-join is approximated as XOR-join.")
         nodes[el.get("id")] = Node(el.get("id"), kind, (el.get("name") or "").strip(), _doc_of(el), pool,
                                    _event_def(el) if "Event" in tag else "")
 

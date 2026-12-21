@@ -68,7 +68,11 @@ def evaluate(path, base, pool):
                 "message_flows": len(model.messages), "skipped_elements": len(skipped),
                 "places": len(net.places), "transitions": len(net.transitions), "states": r["states"],
                 "verdict": r["verdict"], "violations": violations(r), "time_ms": round(ms, 2),
-                "patterns": " ".join(sorted({i["code"] for i in check(model)})) or "-"})
+                "patterns": " ".join(sorted({i["code"] for i in check(model)})) or "-",
+                "implicit_split": any(len(model.outgoing(n.id)) > 1 for n in model.nodes.values()
+                                      if n.kind in ("task", "start")),
+                "or_gateways": sum(n.kind == "or" for n in model.nodes.values()),
+                "terminate": any(n.event == "terminate" for n in model.nodes.values())})
     if len(model.pools) > 1:
         rr = analyse(bpmn_to_petri(model, strict_messages=False))
         row["verdict_relaxed"] = rr["verdict"]
@@ -125,6 +129,15 @@ def summary(rows):
           f"pm4py gave a verdict on {len([r for r in done if r.get('pm4py') in (True, False)])} of "
           f"{len([r for r in done if r['pools'] <= 1])} single-pool models; where both tools gave one, they agree on "
           f"{share(agree, len(pm))}.", ""]
+    dis = [r for r in pm if (r["verdict"] == "sound") != r["pm4py"]]
+    if dis:
+        split = [r for r in dis if r["implicit_split"]]
+        rest = [r for r in dis if not r["implicit_split"]]
+        L += [f"Of the {len(dis)} disagreements, {len(split)} are in models where a task or start event has several "
+              "outgoing flows, which BPMN defines as a parallel split and pm4py's importer reads as a choice. Of the "
+              f"other {len(rest)}: {sum(r['or_gateways'] > 0 for r in rest)} contain OR-gateways, "
+              f"{sum(r['terminate'] for r in rest)} terminate events; ours unsound and pm4py sound in "
+              f"{sum(r['verdict'] == 'unsound' for r in rest)}.", ""]
 
     t = sorted(r["time_ms"] for r in done)
     st = sorted(r["states"] for r in done)

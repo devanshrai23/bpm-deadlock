@@ -349,3 +349,20 @@ def test_two_cases_can_deadlock_where_one_cannot():
     fixed, _ = add_monitors(two, problem_siphons(two, r["dead_markings"]))
     fr = analyse(fixed)
     assert fr["sound"] and permissiveness(two, r, fixed, fr)["maximally_permissive"]
+
+
+def test_or_join_waits_for_the_branches_its_split_started():
+    """An OR-split closed by its OR-join is sound; approximating the join as XOR would run C twice."""
+    xml = _bpmn('<startEvent id="s"/><inclusiveGateway id="os"/><inclusiveGateway id="oj"/><endEvent id="e"/>'
+                + _task("A") + _task("B") + _task("C"),
+                [("s", "os"), ("os", "A"), ("os", "B"), ("A", "oj"), ("B", "oj"), ("oj", "C"), ("C", "e")])
+    model = parse_bpmn(xml)
+    r = analyse(bpmn_to_petri(model))
+    assert r["sound"] and model.warnings == []
+
+
+def test_task_with_two_outgoing_flows_splits_in_parallel():
+    """BPMN: an activity with several outgoing flows starts all of them (implicit parallel split)."""
+    xml = _bpmn('<startEvent id="s"/><parallelGateway id="j"/><endEvent id="e"/>' + _task("A") + _task("B") + _task("C"),
+                [("s", "A"), ("A", "B"), ("A", "C"), ("B", "j"), ("C", "j"), ("j", "e")])
+    assert analyse(bpmn_to_petri(parse_bpmn(xml)))["sound"]
