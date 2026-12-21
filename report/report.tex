@@ -54,8 +54,10 @@ model is analysed again. We evaluated the tool using 16 models: eleven versions 
 including a complex model containing five defects, and five models from other domains. All eight faulty models
 were repaired and verified as sound. The tool's soundness verdicts also matched those of the independent pm4py
 checker for all 16 models. In the complex case, some defects became visible only after earlier problems had been
-fixed. None of the added control places removed a state from which the process could still complete. The tool
-is available as a web application, and its source code is public.
+fixed. None of the added control places removed a state from which the process could still complete. On 240
+generated models with known injected defects, the state-space analysis reached a precision of 1.00 and a recall
+of 0.99, and the automatic repairs made every repairable model sound. The tool is available as a web
+application, and its source code is public.
 Code and experiments: \url{https://github.com/devanshrai23/bpm-deadlock}.
 \end{abstract}
 
@@ -98,8 +100,8 @@ et al.~\cite{kraeuter}, the mapping and change checks of Zhang et al.~\cite{zhan
 prevention of Wang et al.~\cite{wang}, and adds shared resources and a timed simulation;
 \item a case study of eleven loan approval models, including a complex model with five interacting defects
 that is repaired over three rounds, and five models from other domains;
-\item an evaluation against an independent checker, a scalability benchmark and a measure of how much
-behaviour each repair keeps.
+\item an evaluation against an independent checker, a scalability benchmark, a measure of how much
+behaviour each repair keeps, and a labelled set of 240 generated models with known defects.
 \end{enumerate}
 
 Section~\ref{sec:lit} reviews the literature and states the research gap. Section~\ref{sec:method}
@@ -223,7 +225,7 @@ Wang et al.~\cite{wang} & Petri net of a resource-allocation system (ordinary S$
 \hline
 Armiawan et al.~\cite{armiawan} & BPMN collaboration with message flows & Message flow as buffer place; breadth-first search for a non-final dead marking, stopping at the first & Deadlock-free or not; trace to the first deadlock & 30 generated models (20--150 nodes); 1 supply-chain case & Precision, recall, F1; time and memory against state count \\
 \hline
-This work & BPMN 2.0 file; resources, durations and probabilities in documentation fields & Workflow net; six structural patterns; breadth-first search of all states; minimal siphons; quick fixes and control places; re-analysis & Soundness and safeness verdicts; every dead marking with its trace; elements highlighted; corrected BPMN; control places; timed simulation & 16 models (11 loan, 5 other domains); benchmark of~\cite{kraeuter}; pm4py cross-check & States; deadlocks; soundness; running time; good states kept; agreement with pm4py \\
+This work & BPMN 2.0 file; resources, durations and probabilities in documentation fields & Workflow net; six structural patterns; breadth-first search of all states; minimal siphons; quick fixes and control places; re-analysis & Soundness and safeness verdicts; every dead marking with its trace; elements highlighted; corrected BPMN; control places; timed simulation & 16 models (11 loan, 5 other domains); 240 generated models (20--147 elements); benchmark of~\cite{kraeuter}; pm4py cross-check & Precision, recall, F1; states; running time; good states kept; agreement with pm4py \\
 \hline
 \end{tabular}
 \label{tab:io}
@@ -357,6 +359,7 @@ XOR-split, XOR-join & one transition per outgoing or incoming branch \\
 OR-split & one transition per non-empty subset of branches \\
 Shared resource & a place with its free units; \emph{acquire} adds an input arc, \emph{release} an output arc \\
 Element without outgoing flow & a ``stuck'' place that nothing consumes \\
+Element without incoming flow & an input place that is never marked \\
 \hline
 \end{tabular}
 \label{tab:map}
@@ -369,7 +372,8 @@ parallel join whose branches cannot all arrive, an exclusive join that merges pa
 unreachable activity. Their checker diagnoses these after finding a counterexample. We check the BPMN graph
 for the six patterns in Table~\ref{tab:patterns} before exploring states. For P1, the tool follows each split
 branch. The pattern is present if one branch reaches join input $a$ but not $b$, while another reaches $b$ but
-not $a$.
+not $a$. For P2, an AND-join is a loop entry when one of its incoming flows is a back edge: its source can only
+be reached through the join itself.
 
 \begin{table}[htbp]
 \caption{Error Patterns of the Structural Check}
@@ -401,7 +405,9 @@ improper completion, since these are definite violations, and \emph{inconclusive
 \subsection{Step 4: Cause Identification}
 Following~\cite{kraeuter}, we diagnose a counterexample from its final marking. The tool lists the marked
 places and, for each transition that could consume their tokens, the input places still missing. It maps these
-transitions to BPMN elements and highlights them in red. For resource deadlocks, we also look for siphons that
+transitions to BPMN elements and highlights them in red. When a flow can hold two tokens, it also names the
+element that puts the second token there although none of its own inputs ever holds two, such as an XOR-join
+after an AND-split. For resource deadlocks, we also look for siphons that
 are marked in $M_0$ but empty in the dead marking. Wang et al.~\cite{wang} find such siphons using a
 mixed-integer program; because our nets are small, we enumerate the minimal siphons directly. The source place
 $i$ is excluded because it empties as part of normal execution.
@@ -505,7 +511,8 @@ The deployed web application can be accessed at
 \label{sec:eval}
 The evaluation asks four questions. Does the tool find and repair the defects in our models? Do the repairs keep
 the behaviour that already worked? What happens when several defects interact in one model? And do the verdicts
-and running times hold up against pm4py and against the benchmark of~\cite{kraeuter}?
+and running times hold up against pm4py and against the benchmark of~\cite{kraeuter}? Section~\ref{sec:testset}
+then repeats the main measurements on 240 generated models with known defects.
 
 \subsection{Models}
 \begin{figure}[htbp]
@@ -726,6 +733,84 @@ limit and returns an inconclusive verdict.
 \end{center}
 \end{table}
 
+\subsection{Evaluation on a Generated Test Set}
+\label{sec:testset}
+The 16 models above were drawn by us, so we also measured the tool on a larger labelled set, following the
+design of~\cite{armiawan}. A generator builds BPMN models from nested blocks (sequences, XOR blocks, AND blocks
+and loops), which makes them sound by construction; a third of the sound models also contain two shared
+resources taken in the same order. Each faulty model receives exactly one defect of one class: an XOR block whose
+join is made an AND-join (P1), a loop whose entry merge is made an AND-join (P2), an AND block whose join is made
+an XOR-join (P3), a branch whose last task loses its outgoing flow (P4), an added task without an incoming flow
+(P5), or a resource pair taken in opposite orders in one of two parallel branches (P6). AND blocks are not nested
+and span at most 30 elements, which keeps most state spaces in the range reported for industrial
+models~\cite{kraeuter,fahland}. The test set has 240 models of 20--147 elements: 120 sound and 20 per defect
+class. As a baseline we run pm4py's WOFLAN check~\cite{pm4py}, which sees control flow only.
+
+A first set of 240 models, generated with a different seed, served for development. On it the structural check
+reported P2 for every AND-join inside a loop, not only at a loop entry: 60 of the 120 sound models received a
+false alarm, and the automatic repair then broke correct models by acting on it. After we restricted P2 to joins
+with a back edge (an incoming flow from an element reachable only through the join) and let the diagnosis name
+the element that first puts two tokens on a flow, we generated the test set reported here with a new seed.
+
+\begin{table}[htbp]
+\caption{Detection on the Generated Test Set (240 Models; Positive = Faulty)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|r|r|r|r|c|c|c|c|}
+\hline
+\textbf{Method} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Prec.} & \textbf{Rec.} &
+\textbf{F1} & \textbf{Acc.} \\
+\hline
+State space (ours) & 119 & 0 & 1 & 120 & 1.00 & 0.99 & 1.00 & 1.00 \\
+Patterns P1--P6 (ours) & 120 & 0 & 0 & 120 & 1.00 & 1.00 & 1.00 & 1.00 \\
+pm4py WOFLAN & 100 & 0 & 20 & 120 & 1.00 & 0.83 & 0.91 & 0.92 \\
+\hline
+\end{tabular}
+\label{tab:detect}
+\end{center}
+\end{table}
+
+Table~\ref{tab:detect} gives the detection results. The state-space analysis raised no false alarm; its single
+miss is a P3 model whose state space reached the 20\,000-state limit before any error appeared, so its verdict
+was inconclusive. pm4py missed exactly the 20 resource deadlocks, which it cannot represent. With resources
+removed from both tools, our control-flow verdicts agreed with pm4py on all 239 models where ours was conclusive.
+The perfect score of the structural check must be read with care: every injected defect is one of the six
+patterns it searches for.
+
+\begin{table}[htbp]
+\caption{Results per Defect Class (20 Models Each)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Found} & \textbf{Pattern} & \textbf{Located} & \textbf{Located} & \textbf{Repaired} \\
+ & \textbf{(states)} & \textbf{reported} & \textbf{(pattern)} & \textbf{(diagnosis)} & \textbf{to sound} \\
+\hline
+P1 & 20 & 20 & 20 & 20 & 20 \\
+P2 & 20 & 20 & 20 & 20 & 20 \\
+P3 & 19 & 20 & 20 & 13 & 20 \\
+P4 & 20 & 20 & 20 & 20 & manual \\
+P5 & 20 & 20 & 20 & 20 & manual \\
+P6 & 20 & 20 & 20 & 20 & 20 \\
+\hline
+\multicolumn{6}{l}{\scriptsize Located: the injected element is among those marked in red.}
+\end{tabular}
+\label{tab:classes}
+\end{center}
+\end{table}
+
+Table~\ref{tab:classes} breaks the results down by class. Every defect was located by the structural check, and
+all but seven by the state-space diagnosis alone; those seven P3 models all reached the state limit. The
+automatic repair made every P1, P2, P3 and P6 model sound, while P4 and P5 were reported for a manual change.
+On the P6 models the control places kept all 3\,307 good states, and every control-place arc had weight one.
+
+The state-space analysis took a median of 2.6, 8.3 and 16.2~ms on models of 20--60, 61--100 and 101--147
+elements (median 71, 146 and 212 states), averaged over five runs; pm4py took a median of 97, 252 and 698~ms.
+The analysis finished within 500~ms on 232 of the 240 models; the slowest, at the state limit, took 1.8~s. The
+full pipeline, which also analyses every candidate fix, took a median of 0.09, 0.52 and 2.1~s.
+
 \subsection{Simulation}
 M6 uses assumed durations and probabilities: 30\% of applications are high-risk, 25\% have incomplete
 documents, and requested documents arrive with 80\% probability. All 1\,000 simulated cases complete. Mean
@@ -752,7 +837,7 @@ alternatives were reported but not applied because they change what the business
 
 Table~\ref{tab:cap} compares capabilities with the four works of Table~\ref{tab:io}. Ours is the only one that
 combines BPMN, shared resources, repair and a check that the repair keeps good states. It lacks message flows
-between pools, which three of the four support, and a labelled test set like that of~\cite{armiawan}.
+between pools, which three of the four support.
 
 \begin{table}[htbp]
 \caption{Capabilities of the Closest Works and Ours (\checkmark{} = yes, (\checkmark) = partly, -- = no)}
@@ -774,7 +859,7 @@ Repair & \checkmark & -- & \checkmark & -- & \checkmark \\
 Repair keeps good states & -- & -- & \checkmark & -- & \checkmark \\
 Re-check after repair & \checkmark & \checkmark & -- & -- & \checkmark \\
 Timed simulation & -- & -- & -- & -- & \checkmark \\
-Labelled test set & -- & -- & -- & \checkmark & -- \\
+Labelled test set & -- & -- & -- & \checkmark & \checkmark \\
 Running times reported & \checkmark & -- & -- & \checkmark & \checkmark \\
 \hline
 \multicolumn{6}{l}{\scriptsize Full soundness: \cite{zhang} reports deadlocks and dead transitions,}\\
@@ -791,7 +876,15 @@ earlier blockages are removed. The structural check found all five injected patt
 because it does not depend on reachability. The two checks are complementary: structural analysis points to
 suspicious elements, while state-space analysis supplies counterexample traces and verifies the repair. The
 structural check is heuristic and may miss errors outside the six patterns or produce false alarms on unusual
-models.
+models; its first version did so on the development set of Section~\ref{sec:testset}.
+
+The generated test set has several threats to validity. Its models are built from nested blocks and contain one
+defect each, whereas real models can be unstructured and contain several interacting defects, as C1 does. The
+injected defects are exactly the six patterns of the structural check, so its perfect score there says little
+about defects of other kinds; the state-space analysis does not depend on the patterns. We limited parallelism
+so that most state spaces stay below a few thousand states. We wrote both the generator and the tool, and all
+running times come from a single machine. Testing on published model collections, such as those used
+in~\cite{kraeuter}, would address the first two threats.
 
 The repairs are intended to preserve executions that were already able to complete. In the models evaluated,
 every execution that completed before a gateway correction could still complete afterwards. A control place
@@ -820,7 +913,9 @@ models. Across the 16 evaluated models, the tool identified every injected defec
 involved. Six of the eight faulty models were repaired automatically. The missing recovery paths in M4 and C1
 required manual changes, after which both models passed the soundness check. The staged repair of C1 also
 revealed two defects that were not reachable during the initial analysis. In all three resource-deadlock cases,
-the added control places were maximally permissive.
+the added control places were maximally permissive. On 240 generated models, the state-space analysis found
+119 of 120 injected defects without a false alarm, every defect was located in the diagram, and the automatic
+repairs made all repairable models sound.
 
 There are three practical directions for extending this work. First, coloured tokens, following
 Zhang et al.~\cite{zhang}, could represent several process instances in one net and allow the analysis to

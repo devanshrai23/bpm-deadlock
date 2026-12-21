@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/streamlit-1.67-red)
-![Tests](https://img.shields.io/badge/tests-63%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-67%20passing-brightgreen)
 
 A process model can look correct and still let a case get stuck: a join that waits for a branch that
 never started, a loop that can't be entered, two tasks each holding the resource the other needs.
@@ -154,8 +154,22 @@ so the later ones never show up in the state space. Fixing it one round at a tim
 | 2 | redesign of the dead end (P4) | 218 | 1 | no |
 | 3 | control place for the circular wait (P6) | 212 | 0 | yes |
 
-The full results are in `results/results.csv` and `results/complex_case.csv`. The project report
-(IEEE format) is in `report/`.
+**A generated test set** of 240 models (20–147 elements, 120 sound, 20 for each defect class P1–P6)
+measures the tool beyond our own models:
+
+| Method | Precision | Recall | F1 |
+|---|---|---|---|
+| State-space analysis | 1.00 | 0.99 | 1.00 |
+| Structural check P1–P6 | 1.00 | 1.00 | 1.00 |
+| pm4py WOFLAN (control flow only) | 1.00 | 0.83 | 0.91 |
+
+pm4py misses exactly the 20 resource deadlocks. Every defect is located in the diagram, the automatic
+repairs make all P1, P2, P3 and P6 models sound, and the state-space analysis takes a median of 3–16 ms.
+The structural check's score is partly by design, since the injected defects are its six patterns. A first,
+development set (seed 2026, `results/testset_dev`) exposed a bug in the P2 check that has since been fixed.
+
+The full results are in `results/results.csv`, `results/complex_case.csv` and
+`results/testset_summary.md`. The project report (IEEE format) is in `report/`.
 
 ## Project structure
 
@@ -188,10 +202,12 @@ bpm-deadlock/
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                  # 63 tests
+python -m pytest -q                  # 67 tests
 python tools/complex_case.py         # round-by-round repair of C1
 python tools/benchmark_parallel.py   # parallel-branch benchmark
 python tools/crosscheck_pm4py.py     # compare soundness with pm4py
+python tools/generate_testset.py     # 240 labelled models (seed 2027) in results/testset
+python tools/evaluate_testset.py     # precision, recall, repair and timing on them (about 15 min)
 python tools/make_figures.py         # report figures (needs Graphviz installed)
 ```
 
