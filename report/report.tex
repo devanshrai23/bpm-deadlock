@@ -106,7 +106,8 @@ loan approval models, including one with five interacting defects that is repair
 
 Section~\ref{sec:lit} reviews the literature and states the research gap. Section~\ref{sec:method}
 presents the proposed methodology: the Petri-net definitions, the six steps and the tool that implements them.
-Section~\ref{sec:eval} evaluates the tool on 16 models, Section~\ref{sec:disc} discusses the results against the
+Section~\ref{sec:eval} evaluates the tool on our own models, on generated and public models and with several
+concurrent cases, Section~\ref{sec:disc} discusses the results against the
 research gap, and Section~\ref{sec:concl} concludes. The source code, models and results are available on
 GitHub~\cite{bpmdeadlock}.
 
@@ -117,68 +118,50 @@ checks BPMN diagrams for control-flow errors, while Petri-net research on resour
 deadlocks that shared resources cause. We review both and then state the gap that this paper addresses.
 
 \subsection{Deadlock Analysis in Petri Nets}
-Murata~\cite{murata} describes the two standard ways to analyse a Petri net: building its reachability graph,
-and structural methods such as place invariants and siphons. Hu et al.~\cite{hu} compare the two for deadlock
-detection. Structural results ignore the initial marking, so they are fast but can miss problems, whereas the
-reachability graph covers every state the net can reach from $M_0$; they recommend using both. For prevention,
-Li and Zhou~\cite{lizhou} add a control place only for each elementary siphon of a flexible manufacturing
-system, which keeps the number of added places small.
+Petri nets are analysed either through their reachability graph or structurally, through place invariants and
+siphons~\cite{murata}. Structural results ignore the initial marking, so they are fast but can miss problems; Hu
+et al.~\cite{hu} therefore recommend using both. For prevention, Li and Zhou~\cite{lizhou} control only the
+elementary siphons of a flexible manufacturing system, which keeps the added places few.
 
-Wang et al.~\cite{wang} consider a class of Petri nets in which each resource place initially contains one
-token. They use a mixed-integer program to identify a particular class of siphons that can become empty. This
-avoids the need to enumerate every siphon or construct the full reachability graph. Each such siphon gets a
-control place built from a place invariant, the construction of Yamalidou et al.~\cite{yamalidou}; when that
-place would need an arc of weight two or more, they split its constraint into several control places whose arcs
-all have weight one. Within the class of nets they study, the resulting controller is maximally permissive: it
-excludes states that would lead to deadlock while retaining the other states.
+Wang et al.~\cite{wang} study nets in which each resource place starts with one token. A mixed-integer program
+finds siphons that can become empty, without enumerating all siphons or building the reachability graph. Each
+siphon gets a control place built from a place invariant~\cite{yamalidou}; when that place would need an arc of
+weight two or more, its constraint is split into several places with weight-one arcs. Within this class of
+nets the controller is maximally permissive: it excludes only the states that lead to deadlock.
 
 \subsection{Mapping BPMN to Petri Nets}
-Dijkman et al.~\cite{dijkman} gave BPMN a formal semantics by mapping its elements to Petri nets, which made
-existing soundness checkers usable for BPMN models. Mutarraf et al.~\cite{mutarraf} automated the translation
-from BPMN XML and extended it with firing times on transitions and probabilities on gateways, analysing the
-resulting nets in MATLAB/GPenSIM.
-
-Zhang et al.~\cite{zhang} translate BPMN collaboration models into hierarchical coloured Petri nets. In their
-approach, colour sets represent business objects, while sub-processes are modelled as substitution transitions
-with ports. Algorithm~1 checks the correspondence between BPMN elements and connections and their Petri-net
-representations. Algorithm~2 compares two model versions and records the differences as insert, delete or
-replace operations. The resulting model is then checked in CPN Tools, with a state-space report used for
-verification. Their evaluation uses two small examples; deadlock prevention is mentioned only briefly.
-
-Armiawan et al.~\cite{armiawan} verify collaborations between organisations. Each message flow between pools
-becomes a buffer place: the sending task adds a token and the receiving task consumes it, so a pool can wait
-for a message that never arrives. A breadth-first search checks, as a linear temporal logic property, that every
-reachable marking enables a transition or is a proper end; it stops at the first violation and reports the
-firing sequence leading to it. They evaluate on 30 generated models with injected defects, reporting precision,
-recall and running time. Shared resources and repair are outside their scope.
+Dijkman et al.~\cite{dijkman} gave BPMN a Petri-net semantics, which made existing soundness checkers usable for
+BPMN; Mutarraf et al.~\cite{mutarraf} automated the translation and added firing times and branch
+probabilities. Zhang et al.~\cite{zhang} map BPMN collaborations to hierarchical coloured Petri nets, with
+colour sets for business objects and substitution transitions for sub-processes. Their Algorithm~1 checks that
+every element and connection is mapped, and Algorithm~2 lists the changes between two model versions as insert,
+delete or replace operations; the result is verified in CPN Tools on two small examples. Armiawan
+et al.~\cite{armiawan} map each message flow between pools to a buffer place, so that a pool can wait for a
+message that never arrives, and search the state space for the first non-final dead marking, reporting its
+trace. They evaluate on 30 generated models with injected defects. Neither work models shared resources or
+repairs the model.
 
 \subsection{Soundness Checking of BPMN Models}
-Awad and Puhlmann~\cite{awad} look for deadlock patterns directly in BPMN diagrams, such as an XOR-split whose
-branches are closed by an AND-join, using BPMN-Q queries. The search runs in polynomial time and points at the
-faulty part of the diagram, but a deadlock that matches none of the patterns goes unnoticed. Fahland
-et al.~\cite{fahland} studied soundness checking on industrial process models and called a check instantaneous
-when it answers within 500~ms; only 3\% of their models had more than 1\,000 reachable states~\cite{kraeuter}.
+Awad and Puhlmann~\cite{awad} search BPMN diagrams for deadlock patterns such as an XOR-split closed by an
+AND-join; the search is fast and points at the faulty elements, but misses deadlocks outside the patterns. Fahland
+et al.~\cite{fahland} called a soundness check instantaneous when it answers within 500~ms; only 3\% of their
+industrial models had more than 1\,000 reachable states~\cite{kraeuter}. Kr\"auter et al.~\cite{kraeuter}
+check option to complete, proper completion, dead activities and safeness inside the bpmn.io modeller by a
+breadth-first search in which each task is one step. They highlight the faulty elements, replay counterexamples
+as moving tokens and offer IDE-style quick fixes: for a mismatched split and join, one change at the join and
+one at the split. They note that a quick fix can invalidate another property. Their checker does not model data,
+time or shared resources.
 
-Kr\"auter et al.~\cite{kraeuter} developed a BPMN soundness checker that is integrated into the bpmn.io
-modeller. The checker uses breadth-first search to explore the reachable state space and tests option to
-complete, proper completion, the absence of dead activities and safeness. It represents each task as one step,
-rather than modelling separate start and end transitions, which helps keep the state space compact. The authors
-report millisecond-level runtimes on their benchmarks. When the checker finds a violation, it highlights the
-relevant BPMN elements, replays the counterexample by moving tokens through the model and suggests IDE-style
-quick fixes. For a mismatched split and join, it offers one change at the join and another at the split; the
-modeller chooses between them. The authors note that a quick fix can have side effects, such as invalidating a
-different soundness property. The checker does not model data, time or shared resources.
-
-Several works give BPMN collaborations, with pools exchanging messages, a formal semantics and verify them with
-model checkers: Corradini et al.\ with the BProVe tool~\cite{bprove,corradiniJSS}, and Houhou et
-al.~\cite{houhou} in first-order logic, including time. Corradini et al.\ also classify collaborations by
-safeness and soundness notions~\cite{corradiniClass} and characterise the non-local semantics of the
-OR-join~\cite{corradiniOR}. These works focus on control flow and messages; none of them models shared
-resources or repairs the model.
+BPMN collaborations have also been given formal semantics and verified with model checkers: by Corradini
+et al.\ with BProVe~\cite{bprove,corradiniJSS} and by Houhou et al.~\cite{houhou} in first-order logic, including
+time. Corradini et al.\ also classify collaborations by safeness and soundness notions~\cite{corradiniClass}
+and characterise the non-local semantics of the OR-join~\cite{corradiniOR}. These works address control flow and
+messages, not shared resources or repair.
 
 \subsection{Comparison and Research Gap}
 \label{sec:gap}
-Table~\ref{tab:gap} compares the approaches. The BPMN checkers find control-flow errors, and the tool
+Table~\ref{tab:cap} compares the four works closest to ours with this work. The BPMN checkers find
+control-flow errors, and the tool
 of~\cite{kraeuter} also suggests repairs, but none of them models shared resources. A circular wait between two
 branches that need the same loan officer is therefore invisible to them; Armiawan et al.~\cite{armiawan}
 detect circular waits between pools that exchange messages, but not between branches that share a resource.
@@ -189,30 +172,37 @@ what they cost in behaviour; the side effects noted in~\cite{kraeuter} are left 
 lists what the four works closest to ours take as input, what they return and how they were evaluated.
 
 \begin{table}[htbp]
-\caption{Comparison of Approaches (\checkmark{} = supported, -- = not addressed)}
+\caption{Capabilities of the Closest Works and Ours (\checkmark{} = yes, (\checkmark) = partly, -- = no)}
 \begin{center}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{|l|c|c|c|c|c|}
 \hline
-\textbf{Approach} & \textbf{BPMN} & \textbf{Res.} & \textbf{Cause} & \textbf{Repair} & \textbf{Kept} \\
+\textbf{Capability} & \cite{kraeuter} & \cite{zhang} & \cite{wang} & \cite{armiawan} & \textbf{Ours} \\
 \hline
-Awad and Puhlmann~\cite{awad} & \checkmark & -- & \checkmark & -- & -- \\
-Dijkman et al.~\cite{dijkman} & \checkmark & -- & -- & -- & -- \\
-Kr\"auter et al.~\cite{kraeuter} & \checkmark & -- & \checkmark & \checkmark & -- \\
-Zhang et al.~\cite{zhang} & \checkmark & -- & -- & -- & -- \\
-Armiawan et al.~\cite{armiawan} & \checkmark & -- & (\checkmark) & -- & -- \\
-Wang et al.~\cite{wang} & -- & \checkmark & -- & \checkmark & \checkmark \\
-This work & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+Works on BPMN & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Pools and message flows & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Shared resources & -- & -- & \checkmark & -- & \checkmark \\
+Several competing cases & -- & -- & \checkmark & -- & \checkmark \\
+Full soundness & \checkmark & (\checkmark) & (\checkmark) & (\checkmark) & \checkmark \\
+Safeness & \checkmark & -- & -- & -- & \checkmark \\
+Trace to the problem & \checkmark & -- & -- & (\checkmark) & \checkmark \\
+Cause marked in diagram & \checkmark & -- & -- & -- & \checkmark \\
+Repair & \checkmark & -- & \checkmark & -- & \checkmark \\
+Repair keeps good states & -- & -- & \checkmark & -- & \checkmark \\
+Re-check after repair & \checkmark & \checkmark & -- & -- & \checkmark \\
+Timed simulation & -- & -- & -- & -- & \checkmark \\
+Labelled test set & -- & -- & -- & \checkmark & \checkmark \\
+Running times reported & \checkmark & -- & -- & \checkmark & \checkmark \\
 \hline
-\multicolumn{6}{l}{\scriptsize BPMN: works on BPMN models. Res.: finds deadlocks caused by shared resources.}\\
-\multicolumn{6}{l}{\scriptsize Cause: shows the cause in the model. Repair: proposes or applies a fix.}\\
-\multicolumn{6}{l}{\scriptsize Kept: checks that the repair keeps the behaviour that already worked.}\\
-\multicolumn{6}{l}{\scriptsize (\checkmark): partly; a step-by-step trace, not marked in the diagram.}
+\multicolumn{6}{l}{\scriptsize Full soundness: \cite{zhang} reports deadlocks and dead transitions,}\\
+\multicolumn{6}{l}{\scriptsize \cite{wang} liveness, \cite{armiawan} deadlocks only. Trace: \cite{armiawan} stops at the}\\
+\multicolumn{6}{l}{\scriptsize first deadlock. Keeps good states: proved in~\cite{wang}, measured here.}
 \end{tabular}
-\label{tab:gap}
+\label{tab:cap}
 \end{center}
 \end{table}
+
 
 \begin{table*}[htbp]
 \caption{Input, Output and Evaluation of the Works Closest to Ours}
@@ -482,42 +472,12 @@ enabled task starts as soon as it can. The simulator reports the completion rate
 
 \subsection{Tool Implementation}
 \label{sec:impl}
-We implemented the tool in Python~3. Its analysis library contains approximately 1\,200 lines of code and
+We implemented the tool in Python~3. Its analysis library contains approximately 1\,500 lines of code and
 does not rely on an external process-mining or Petri-net package. The parsing, translation, analysis and repair
 steps are implemented in the project itself, which allows each result to be traced back to the relevant
-operation. Figure~\ref{fig:arch} presents the module structure, and Table~\ref{tab:mod} summarises the role of
-each module. We use pm4py~\cite{pm4py} separately to cross-check the soundness verdicts.
-
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{architecture.png}}
-\caption{Module structure of the tool.}
-\label{fig:arch}
-\end{figure}
-
-\begin{table}[htbp]
-\caption{Modules and Their Main Functions}
-\begin{center}
-\footnotesize
-\begin{tabular}{|p{0.25\columnwidth}|p{0.63\columnwidth}|}
-\hline
-\textbf{Module} & \textbf{Purpose} \\
-\hline
-\texttt{bpmn\_parser} & reads the XML into nodes, flows and annotations \\
-\texttt{transformer} & applies Table~\ref{tab:map}; mapping check \\
-\texttt{petri\_net} & net structure and firing rule \\
-\texttt{structural} & patterns P1--P6 \\
-\texttt{reachability} & state space, dead markings, soundness, safeness \\
-\texttt{diagnosis} & explanation of each dead marking \\
-\texttt{siphons} & minimal and problem siphons \\
-\texttt{prevention} & quick fixes, control places, permissiveness \\
-\texttt{evolution} & insert, delete and replace operations \\
-\texttt{simulate} & timed simulation with probabilities \\
-\texttt{app.py} & Streamlit web interface \\
-\hline
-\end{tabular}
-\label{tab:mod}
-\end{center}
-\end{table}
+operation. Separate modules parse the XML, map it to a net and check the mapping, search for the patterns,
+explore the state space, explain dead markings, compute siphons, apply repairs, list model changes and simulate.
+We use pm4py~\cite{pm4py} separately to cross-check the soundness verdicts.
 
 The user interface is implemented with Streamlit~\cite{streamlit}. Users can select one of the supplied
 models or upload their own BPMN file. The application then provides separate views of the process model, its
@@ -544,31 +504,17 @@ then repeats the main measurements on 240 generated models with known defects, S
 published models, and Section~\ref{sec:cases} with several concurrent cases.
 
 \subsection{Models}
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{bpmn_M3_wrong_join.png}}
-\caption{M3: the XOR-split ``Risk level?'' is closed by an AND-join.}
-\label{fig:m3}
-\end{figure}
-
 The evaluation set contains 16 BPMN 2.0 models. Six are loan approval models arranged to introduce process
 behaviour gradually, from a simple sequence to a model with shared resources and timing:
 \begin{itemize}
 \item M1 is a sequence of four tasks.
 \item M2 runs the credit check and the document check in parallel.
-\item M3 routes the application by risk level with an XOR-split but closes the branches with an AND-join
-(Fig.~\ref{fig:m3}).
+\item M3 routes the application by risk level with an XOR-split but closes the branches with an AND-join.
 \item M4 is the scenario from the introduction: the ``on hold'' task has no outgoing flow.
 \item M5 runs a credit assessment and a fraud check in parallel. Both need the single loan officer and the
 single credit-system session, and they take them in opposite orders.
-\item M6 combines the corrected parts with durations, branch probabilities and a shared officer
-(Fig.~\ref{fig:m6}).
+\item M6 combines the corrected parts with durations, branch probabilities and a shared officer.
 \end{itemize}
-
-\begin{figure*}[htbp]
-\centerline{\includegraphics[width=0.95\textwidth]{bpmn_M6_full_timed.png}}
-\caption{M6, the corrected loan approval model with resubmission loop, coordinated rejection and risk routing.}
-\label{fig:m6}
-\end{figure*}
 
 \begin{table*}[htbp]
 \caption{Analysis Results Before and After Correction (S = Reachable States, D = Deadlocks, I = Improper Completions)}
@@ -607,35 +553,22 @@ Table~\ref{tab:res} reports the analysis of the original models and the results 
 the original models are unsound. Four contain control-flow deadlocks, two contain circular waits, D3 has an
 improper completion, and C1 combines several of these error types.
 
-\textbf{M3.} In each of the two dead markings, a token is waiting immediately before the AND-join. In the
-high-risk case, the trace \emph{Receive application, Assess risk, Risk level?: High, Senior officer review}
-reaches the join without starting ``Automatic scoring''. The low-risk branch produces the same problem: the
-join waits for a branch that the XOR-split did not select. The structural check identifies the split and join as
-pattern P1. Replacing the AND-join with an XOR-join makes the net sound; the corrected net has 12 reachable
-states.
+\textbf{M3.} In both dead markings a token waits before the AND-join: the trace \emph{Receive application,
+Assess risk, Risk level?: High, Senior officer review} reaches the join without starting ``Automatic scoring'',
+and the low-risk branch fails the same way. The structural check reports the split and join as P1; an XOR-join
+makes the net sound (12 states).
 
-\textbf{M4.} The dead marking contains one token between ``Credit check'' and the AND-join, and another in
-the stuck place after ``Put application on hold'' (Fig.~\ref{fig:m4pn}). Changing the gateway cannot resolve
-this case: the document branch has no path that produces the missing result. In the hand-corrected model,
-M4-fixed, the process requests the missing documents and repeats the check. If the documents still do not
-arrive, the branch records them as failed. Both outcomes provide a result to the AND-join, after which the loan
-can be approved or rejected. The corrected model is sound and has 32 reachable states.
+\textbf{M4.} One token waits before the AND-join and another is stuck after ``Put application on hold''. No
+gateway change helps, since the document branch never produces a result. M4-fixed requests the missing documents
+and repeats the check, recording them as failed if they never arrive; it is sound (32 states).
 
-\begin{figure*}[htbp]
-\centerline{\includegraphics[width=0.92\textwidth]{pn_M4_missing_recovery_dead.png}}
-\caption{Petri net of M4 in its dead marking. Red: the waiting AND-join, the empty place it needs and the stuck token.}
-\label{fig:m4pn}
-\end{figure*}
-
-\textbf{M5.} The trace \emph{AND-split, Assign loan officer, Open credit system (fraud)} leads to a marking
-where each branch holds one of the two resources and waits for the other. The corresponding siphon is
-$S=\{r_{officer},r_{credit},p_5,p_8\}$; places $p_5$ and $p_8$ represent the states in which a branch has
-acquired both resources. The siphon contains two tokens initially but is empty in the dead marking. We add a
-control place $V_1$ with one initial token. Each branch must take this token before making its first resource
-request and returns it after releasing both resources (Fig.~\ref{fig:m5mon}). This allows only one branch at a
-time to hold resources, preventing the circular wait. The resulting net is sound with 19 states. The manually
-corrected alternative, M5-fixed, makes both branches acquire the officer first and is also sound. Pattern P6
-identifies the opposing acquisition order directly from the BPMN model.
+\textbf{M5.} After \emph{AND-split, Assign loan officer, Open credit system (fraud)} each branch holds one
+resource and waits for the other. The siphon $S=\{r_{officer},r_{credit},p_5,p_8\}$, where $p_5$ and $p_8$ mean
+that a branch holds both resources, has two tokens initially and none in the dead marking. The control place
+$V_1$, with one token, is taken before a branch's first request and returned after it releases both resources
+(Fig.~\ref{fig:m5mon}), so only one branch holds resources at a time; the net is sound with 19 states and keeps
+all 19 good states. M5-fixed instead takes the officer first on both branches. P6 reports the opposite order
+directly in the diagram.
 
 \begin{figure*}[htbp]
 \centerline{\includegraphics[width=0.92\textwidth]{pn_M5_monitored.png}}
@@ -643,34 +576,21 @@ identifies the opposing acquisition order directly from the BPMN model.
 \label{fig:m5mon}
 \end{figure*}
 
-\textbf{Other domains.} The errors in D2 and D5 match patterns P1 and P2, respectively. D3 illustrates that
-an unsound model need not contain a deadlock. Its XOR-join allows both parallel branches to continue, causing
-``Update team calendar'' to execute twice and allowing two tokens to reach the end. D3 is also the only model
-that violates safeness: both outgoing flows after the XOR-join can contain two tokens. D4 reproduces the M5
-circular-wait situation, with a bed and a doctor taking the roles of the two shared resources.
+\textbf{Other domains.} D2 and D5 match P1 and P2. D3 is unsound without a deadlock: its XOR-join lets both
+parallel branches through, so ``Update team calendar'' runs twice and two tokens reach the end; it is the only
+unsafe model. D4 repeats the circular wait of M5 with a bed and a doctor, and its control place keeps all 18
+good states.
 
-\subsection{Alternative Fixes and Permissiveness}
-The alternative fixes that modify the split, as discussed in~\cite{kraeuter}, also produce sound models. These
-include changing the split at ``Risk level?'' to an AND-split in M3 (12 states), changing ``Claim size?'' to an
-AND-split in D2 (10 states), and changing the split in D3 to an XOR-split (10 states). Such changes can alter
-the intended business behaviour. For instance, the AND-split in M3 would send every application through both
-risk reviews. The tool therefore displays these alternatives for the modeller but does not apply them
-automatically.
-
-The permissiveness check gives the same result for both resource examples. M5 has 19 good states before
-control is added, and all 19 are retained by the controller. In D4, the controller retains all 18 good states.
-Both controllers are therefore maximally permissive for these models, and every control-place arc has weight
-one.
+The split-side fixes of~\cite{kraeuter} also give sound models (M3, D2 and D3, each 10--12 states), but they
+change what the business does: an AND-split in M3 would send every application through both risk reviews. The
+tool therefore shows them without applying them.
 
 \subsection{A Complex Model with Several Defects}
 \label{sec:c1}
-C1 (Fig.~\ref{fig:c1}) represents a loan application from submission through final notification. It contains
-30 BPMN elements and uses two shared resources: one loan officer and one credit-system session. An AND-split
-starts three branches. In the credit branch, the process opens the credit system, assigns an officer, assesses
-the application and routes it according to risk. The fraud branch uses the same two resources, while the
-document branch includes a resubmission loop. After the decision, the case is approved, rejected or referred
-to a manager. The applicant then receives an e-mail and an SMS in parallel, and the case is archived. We
-introduced five defects covered by the framework: (1) the risk XOR-split is followed by an AND-join (P1); (2)
+C1 (Fig.~\ref{fig:c1}) is a loan process of 30 elements with one loan officer and one credit-system session.
+An AND-split starts a credit branch, a fraud branch that uses the same two resources, and a document branch
+with a resubmission loop; the case is then approved, rejected or referred to a manager, and the applicant is
+notified by e-mail and SMS in parallel. We introduced five defects: (1) the risk XOR-split is followed by an AND-join (P1); (2)
 the document loop starts with an AND-join (P2); (3) the fraud branch acquires the officer before the credit
 system, reversing the order used by the credit branch (P6); (4) ``Refer to manager'' has no outgoing flow (P4);
 and (5) the notification branches are merged by an XOR-join (P3).
@@ -681,29 +601,15 @@ and (5) the notification branches are merged by an XOR-join (P3).
 \label{fig:c1}
 \end{figure*}
 
-The net has 40 places and 36 transitions and passes the mapping check. The structural check identifies all
-five patterns, while reachability analysis explores 32 states and finds three deadlocks: one circular wait
-between the credit and fraud branches, and two cases in which the risk AND-join waits for the unselected XOR
-branch. Each dead marking also has a token before the document loop's entry AND-join, so that branch never
-starts (Fig.~\ref{fig:c1pn}). No execution reaches the decision, the manager-referral dead end or the
-notification join. In total, 23 of the 36 transitions are dead.
+The structural check reports all five patterns. The state space has only 32 states and three deadlocks: the
+circular wait, and two in which the risk AND-join waits for the branch not chosen; in each, the document loop
+never starts. No execution reaches the decision, so 23 of the 36 transitions are dead.
 
-\begin{figure*}[htbp]
-\centerline{\includegraphics[width=\textwidth]{pn_C1_complex_dead_part.png}}
-\caption{Petri net of C1 up to the main AND-join, in its first dead marking. The part after the join is never
-reached. Red: the token before the loop-entry AND-join, the two branches that each hold one resource, and the
-transitions waiting for the other resource or for the loop-back token.}
-\label{fig:c1pn}
-\end{figure*}
-
-Table~\ref{tab:c1} shows the repairs, applied one defect class per round. Round~1 fixes P1--P3; the graph
-then grows to 217 states and has no dead transitions. This exposes the previously hidden P4 dead end: the
-trace \emph{\ldots\ Outcome?: Refer, Refer to manager} reaches the stuck place. In Round~2, we add a
-``Manager decision'' task that routes referred cases to the existing outcome merge. Only the circular wait
-remains. Round~3 adds a one-token control place $V_1$ to siphon
-$\{r_{officer},r_{credit},p_5,p_{10}\}$. ``Open credit system'' and ``Assign officer (fraud)'' take the
-token; ``Credit assessment'' and ``Fraud check'' return it. The final net is sound with 212 states, retaining
-all 212 good states from Round~2.
+Table~\ref{tab:c1} repairs one defect class per round. After the gateway fixes of Round~1 the state space grows
+to 217 states and exposes the hidden P4 dead end (\emph{\ldots\ Outcome?: Refer, Refer to manager}). Round~2
+routes referred cases through a new ``Manager decision'' task. Round~3 adds a one-token control place to the
+siphon $\{r_{officer},r_{credit},p_5,p_{10}\}$, taken by ``Open credit system'' and ``Assign officer (fraud)''
+and returned by ``Credit assessment'' and ``Fraud check''; the net is sound and keeps all 212 good states.
 
 \begin{table}[htbp]
 \caption{Round-by-Round Repair of C1 (S = States, D = Deadlocks, DT = Dead Transitions)}
@@ -724,18 +630,15 @@ all 212 good states from Round~2.
 \end{center}
 \end{table}
 
-The manually corrected version, C1-fixed, uses a different solution to the circular wait: both branches
-acquire the credit-system session before the officer. This version is also sound and has 212 reachable states.
-According to the change representation in~\cite{zhang}, converting C1 to C1-fixed requires three insert
-operations (the new task and its two sequence flows) and six replace operations (the three gateway types and
-the three fraud-branch flows whose order changes).
+The hand-corrected C1-fixed instead takes the credit-system session first on both branches and is also sound
+with 212 states. In the terms of~\cite{zhang}, it differs from C1 by three inserts (the new task and its two
+flows) and six replacements (three gateway types and three reordered fraud-branch flows).
 
-\subsection{Cross-Check and Running Time}
+\subsection{Cross-Check, Running Time and Scalability}
 Because pm4py's WOFLAN check~\cite{pm4py} examines control flow only, we compared it with our control-flow
 verdicts. The tools agree on all 16 models. State-space analysis takes at most 5~ms per model; the full
 pipeline, including candidate fixes and re-analysis, takes under 0.1~s.
 
-\subsection{Scalability}
 We reproduced the benchmark in~\cite{kraeuter}: an AND-split into $n$ branches of $m$ tasks, with state
 space growth of $(m+1)^n$. Table~\ref{tab:bench} compares the state counts. Our encoding has one additional
 state because the start event has its own transition; otherwise, the encodings are similarly compact. The
@@ -953,17 +856,11 @@ models M5-fixed, M6 and C1-fixed stay sound for two cases; M6 and C1-fixed reach
 \subsection{Simulation}
 M6 uses assumed durations and probabilities: 30\% of applications are high-risk, 25\% have incomplete
 documents, and requested documents arrive with 80\% probability. All 1\,000 simulated cases complete. Mean
-cycle time is 62.4 minutes, the median is 50 minutes, and the 90th percentile is 78 minutes (Fig.~\ref{fig:sim}).
+cycle time is 62.4 minutes, the median is 50 minutes, and the 90th percentile is 78 minutes.
 The separate peaks reflect the extra time required for senior review or another document request. In M5,
 none of 1\,000 runs completed without a control place: because every enabled task starts at once, both
 branches take their first resource at time zero and the circular wait always occurs. With the control place
 added, all runs completed.
-
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{sim_M6.png}}
-\caption{Cycle times of 1\,000 simulated cases of M6.}
-\label{fig:sim}
-\end{figure}
 
 \section{Discussion}
 \label{sec:disc}
@@ -974,41 +871,9 @@ release the two resources, and the control place was attached to exactly those t
 was analysed again before it was offered, the control places kept all good states, and the split-side
 alternatives were reported but not applied because they change what the business does.
 
-Table~\ref{tab:cap} compares capabilities with the four works of Table~\ref{tab:io}. Ours is the only one that
+Against the closest works (Table~\ref{tab:cap}), ours is the only one that
 combines BPMN, shared resources, repair and a check that the repair keeps good states; unlike the other BPMN
 checkers, it also analyses several cases competing for the same resources, as the nets of~\cite{wang} do.
-
-\begin{table}[htbp]
-\caption{Capabilities of the Closest Works and Ours (\checkmark{} = yes, (\checkmark) = partly, -- = no)}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{|l|c|c|c|c|c|}
-\hline
-\textbf{Capability} & \cite{kraeuter} & \cite{zhang} & \cite{wang} & \cite{armiawan} & \textbf{Ours} \\
-\hline
-Works on BPMN & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
-Pools and message flows & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
-Shared resources & -- & -- & \checkmark & -- & \checkmark \\
-Several competing cases & -- & -- & \checkmark & -- & \checkmark \\
-Full soundness & \checkmark & (\checkmark) & (\checkmark) & (\checkmark) & \checkmark \\
-Safeness & \checkmark & -- & -- & -- & \checkmark \\
-Trace to the problem & \checkmark & -- & -- & (\checkmark) & \checkmark \\
-Cause marked in diagram & \checkmark & -- & -- & -- & \checkmark \\
-Repair & \checkmark & -- & \checkmark & -- & \checkmark \\
-Repair keeps good states & -- & -- & \checkmark & -- & \checkmark \\
-Re-check after repair & \checkmark & \checkmark & -- & -- & \checkmark \\
-Timed simulation & -- & -- & -- & -- & \checkmark \\
-Labelled test set & -- & -- & -- & \checkmark & \checkmark \\
-Running times reported & \checkmark & -- & -- & \checkmark & \checkmark \\
-\hline
-\multicolumn{6}{l}{\scriptsize Full soundness: \cite{zhang} reports deadlocks and dead transitions,}\\
-\multicolumn{6}{l}{\scriptsize \cite{wang} liveness, \cite{armiawan} deadlocks only. Trace: \cite{armiawan} stops at the}\\
-\multicolumn{6}{l}{\scriptsize first deadlock. Keeps good states: proved in~\cite{wang}, measured here.}
-\end{tabular}
-\label{tab:cap}
-\end{center}
-\end{table}
 
 C1 demonstrates why the framework repeats its analysis after every repair. Reachability exploration initially
 reveals only defects on paths that can be reached; other errors may remain hidden behind dead transitions until
@@ -1069,6 +934,10 @@ We thank the course instructor and teaching assistant of the
 Business Process Management course for their feedback, particularly
 their suggestions to explore recent literature and examine a process
 model containing several interacting defects.
+% AI-use statement: DRAFT. Confirm that it describes how the AI assistant was actually used, and adapt it to
+% the policy of the venue (IEEE asks for AI-generated content to be disclosed in the acknowledgments).
+The authors used an AI assistant (Claude, Anthropic) to help develop parts of the software and to draft and
+edit parts of this text. The authors reviewed all generated content and take full responsibility for it.
 
 \begin{thebibliography}{00}
 \bibitem{bpmn} Object Management Group, ``Business Process Model and Notation (BPMN), version 2.0,'' 2011.
