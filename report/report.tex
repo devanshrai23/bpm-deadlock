@@ -294,9 +294,9 @@ the standard documentation field, keeping the files valid BPMN: a process lists 
 (\texttt{prob: 0.3}).
 
 \subsection{Step 2: Mapping to a Petri Net}
-Table~\ref{tab:map} summarises the mapping rules from Zhang et al.~\cite{zhang}, omitting colours and
-hierarchy. As in~\cite{kraeuter}, each task becomes one transition, while each sequence flow becomes a place
-that can be traced to its BPMN arrow. We then apply Algorithm~1 of~\cite{zhang}: every BPMN element must have
+Table~\ref{tab:map} adapts the rules of~\cite{zhang} without colours and hierarchy. A sequence flow becomes
+a place, not an arc as in~\cite{zhang}, matching the tokens on flows of~\cite{kraeuter}; a task becomes one
+transition, as~\cite{kraeuter} runs it in one step. The OR-split, resource and dead-end rows are ours. We then apply Algorithm~1 of~\cite{zhang}: every BPMN element must have
 at least one transition, and every sequence flow must have a place produced by its source and consumed by its
 target.
 
@@ -394,7 +394,8 @@ that remain. Retaining all of them makes the controller maximally permissive, as
 \subsection{Step 6: Re-Analysis and Verification}
 After each repair, the tool remaps and re-analyses the BPMN model. It is accepted only when it is sound and
 has no dead marking other than $M_f$. As in Algorithm~2 of~\cite{zhang}, changes between the original and
-corrected models are reported as insert, delete and replace operations.
+corrected models are reported as insert, delete and replace operations, following the definitions
+of~\cite{zhang}, whose Algorithm~2 pseudo-code swaps the insert and replace labels.
 
 The earlier methods do not account for task duration, so we add a timed simulation for the final model. A
 transition consumes its input tokens at task start and returns its output tokens after the specified duration,
@@ -489,16 +490,6 @@ single credit-system session, and they take them in opposite orders.
 \caption{M6, the corrected loan approval model with resubmission loop, coordinated rejection and risk routing.}
 \label{fig:m6}
 \end{figure*}
-C1, described in Section~\ref{sec:c1}, is a larger loan process containing five defects. We also prepared
-hand-corrected versions of M3, M4, M5 and C1. These versions are included in the total of eleven loan-process
-models. The remaining five models represent other domains: order fulfilment (D1), an insurance claim (D2), a
-leave request (D3), a hospital admission that requires both a bed and a doctor (D4), and a purchase order with
-a revision loop (D5).
-
-\subsection{Detection and Correction}
-Table~\ref{tab:res} reports the analysis of the original models and the results after correction. Eight of
-the original models are unsound. Four contain control-flow deadlocks, two contain circular waits, D3 has an
-improper completion, and C1 combines several of these error types.
 
 \begin{table*}[htbp]
 \caption{Analysis Results Before and After Correction (S = Reachable States, D = Deadlocks, I = Improper Completions)}
@@ -526,6 +517,16 @@ D5 purchase order    & 10 & 9  & 3  & 1 & 0 & no  & yes & P2  & AND-join to XOR-
 \label{tab:res}
 \end{center}
 \end{table*}
+C1, described in Section~\ref{sec:c1}, is a larger loan process containing five defects. We also prepared
+hand-corrected versions of M3, M4, M5 and C1. These versions are included in the total of eleven loan-process
+models. The remaining five models represent other domains: order fulfilment (D1), an insurance claim (D2), a
+leave request (D3), a hospital admission that requires both a bed and a doctor (D4), and a purchase order with
+a revision loop (D5).
+
+\subsection{Detection and Correction}
+Table~\ref{tab:res} reports the analysis of the original models and the results after correction. Eight of
+the original models are unsound. Four contain control-flow deadlocks, two contain circular waits, D3 has an
+improper completion, and C1 combines several of these error types.
 
 \textbf{M3.} In each of the two dead markings, a token is waiting immediately before the AND-join. In the
 high-risk case, the trace \emph{Receive application, Assess risk, Risk level?: High, Senior officer review}
