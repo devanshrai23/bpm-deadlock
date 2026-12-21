@@ -44,20 +44,19 @@ iib2024501@iiita.ac.in}
 \maketitle
 
 \begin{abstract}
-A BPMN diagram may look correct and still allow a running case to reach a state from which it cannot finish. This
-paper presents a tool for finding these deadlocks, identifying their causes and helping to repair the model. The
-tool reads a BPMN 2.0 file and translates it into a workflow Petri net. It checks the diagram for six structural
-error patterns and explores the reachable state space to assess soundness and safeness. For each dead marking,
-it reports the firing sequence that led to it. When shared resources create a circular wait, the tool identifies
-an empty siphon and adds a control place; gateway errors are corrected directly in the BPMN file. Each repaired
-model is analysed again. We evaluated the tool using 16 models: eleven versions of a loan approval process,
-including a complex model containing five defects, and five models from other domains. All eight faulty models
-were repaired and verified as sound. The tool's soundness verdicts also matched those of the independent pm4py
-checker for all 16 models. In the complex case, some defects became visible only after earlier problems had been
-fixed. None of the added control places removed a state from which the process could still complete. On 240
-generated models with known injected defects, the state-space analysis reached a precision of 1.00 and a recall
-of 0.99, and the automatic repairs made every repairable model sound. The tool is available as a web
-application, and its source code is public.
+A BPMN diagram may look correct and still let a running case reach a state from which it cannot finish. BPMN
+soundness checkers find control-flow errors, and some suggest repairs, but they do not model shared staff or
+systems, so they miss circular waits; siphon-based deadlock prevention, on the other hand, is not connected to
+BPMN. We present a tool that maps BPMN 2.0 models, including collaborations with message flows, and their shared
+resources to Petri nets. It reports every dead marking with its trace and the BPMN elements involved, and repairs
+the model: mismatched gateways are corrected in the BPMN file, and a circular wait is traced to an emptied siphon
+and prevented with a control place. Every repair is analysed again, and the tool measures that a control place
+keeps every state from which the process can still finish. On 240 generated models with known defects, the
+state-space analysis reached a precision of 1.00 and a recall of 0.99, and every repairable defect was repaired.
+On the realistic models of Kr\"auter et al.\ the violated properties match theirs on seven of eight, and on 3\,732 public
+BPMN diagrams the analysis took a median of 0.7~ms; a pattern check alone would have missed a third of the
+unsound ones. With several cases sharing resources, the tool finds deadlocks that single-case analysis cannot
+see, and its control places stay maximally permissive. The tool is a public web application.
 Code and experiments: \url{https://github.com/devanshrai23/bpm-deadlock}.
 \end{abstract}
 
@@ -93,15 +92,16 @@ cause may be a circular wait rather than an incorrectly configured gateway.
 We investigate how Petri nets can support deadlock detection and prevention in business process models while
 preserving behaviour that is already valid. The paper makes four contributions:
 \begin{enumerate}
-\item a six-step framework that goes from a BPMN model to a verified corrected model, with re-analysis after
-every fix;
-\item a Python tool that combines the soundness and safeness checks and quick fixes of Kr\"auter
-et al.~\cite{kraeuter}, the mapping and change checks of Zhang et al.~\cite{zhang} and the siphon-based
-prevention of Wang et al.~\cite{wang}, and adds shared resources and a timed simulation;
-\item a case study of eleven loan approval models, including a complex model with five interacting defects
-that is repaired over three rounds, and five models from other domains;
-\item an evaluation against an independent checker, a scalability benchmark, a measure of how much
-behaviour each repair keeps, and a labelled set of 240 generated models with known defects.
+\item a mapping of BPMN collaborations with shared resources to Petri nets, and an analysis of one or several
+concurrent cases that reports each deadlock with its trace and the BPMN elements involved;
+\item a repair loop that corrects gateways in the BPMN file, prevents circular waits with control places traced
+to the tasks that take and release the resources, re-analyses every repair, and measures that each control
+place keeps every good state, on nets for which the guarantee of Wang et al.~\cite{wang} does not hold;
+\item an open-source tool that combines these with the checks and quick fixes of Kr\"auter
+et al.~\cite{kraeuter} and the mapping and change checks of Zhang et al.~\cite{zhang}, and a case study of eleven
+loan approval models, including one with five interacting defects that is repaired over three rounds;
+\item an evaluation on 240 labelled generated models, on the realistic models of~\cite{kraeuter} and on
+3\,732 public diagrams, against pm4py and the published verdicts of~\cite{kraeuter}.
 \end{enumerate}
 
 Section~\ref{sec:lit} reviews the literature and states the research gap. Section~\ref{sec:method}
@@ -169,6 +169,13 @@ quick fixes. For a mismatched split and join, it offers one change at the join a
 modeller chooses between them. The authors note that a quick fix can have side effects, such as invalidating a
 different soundness property. The checker does not model data, time or shared resources.
 
+Several works give BPMN collaborations, with pools exchanging messages, a formal semantics and verify them with
+model checkers: Corradini et al.\ with the BProVe tool~\cite{bprove,corradiniJSS}, and Houhou et
+al.~\cite{houhou} in first-order logic, including time. Corradini et al.\ also classify collaborations by
+safeness and soundness notions~\cite{corradiniClass} and characterise the non-local semantics of the
+OR-join~\cite{corradiniOR}. These works focus on control flow and messages; none of them models shared
+resources or repairs the model.
+
 \subsection{Comparison and Research Gap}
 \label{sec:gap}
 Table~\ref{tab:gap} compares the approaches. The BPMN checkers find control-flow errors, and the tool
@@ -225,7 +232,7 @@ Wang et al.~\cite{wang} & Petri net of a resource-allocation system (ordinary S$
 \hline
 Armiawan et al.~\cite{armiawan} & BPMN collaboration with message flows & Message flow as buffer place; breadth-first search for a non-final dead marking, stopping at the first & Deadlock-free or not; trace to the first deadlock & 30 generated models (20--150 nodes); 1 supply-chain case & Precision, recall, F1; time and memory against state count \\
 \hline
-This work & BPMN 2.0 file; resources, durations and probabilities in documentation fields & Workflow net; six structural patterns; breadth-first search of all states; minimal siphons; quick fixes and control places; re-analysis & Soundness and safeness verdicts; every dead marking with its trace; elements highlighted; corrected BPMN; control places; timed simulation & 16 models (11 loan, 5 other domains); 240 generated models (20--147 elements); benchmark of~\cite{kraeuter}; pm4py cross-check & Precision, recall, F1; states; running time; good states kept; agreement with pm4py \\
+This work & BPMN 2.0 file, including collaborations; resources, durations and probabilities in documentation fields & Workflow net with message buffers; six structural patterns; breadth-first search of all states, for one or several cases; minimal siphons; quick fixes and control places; re-analysis & Soundness and safeness verdicts; every dead marking with its trace; elements highlighted; corrected BPMN; control places; timed simulation & 16 own models; 240 generated models; 8 models of~\cite{kraeuter}; 3\,732 public models~\cite{bpmnresearch}; benchmark of~\cite{kraeuter} & Precision, recall, F1; agreement with~\cite{kraeuter} and pm4py; states; running time; good states kept \\
 \hline
 \end{tabular}
 \label{tab:io}
@@ -310,6 +317,14 @@ $R(N,M_0)$ is the set of markings reachable from the initial marking $M_0$.
 $M_0=[i]$ and should finish at $M_f=[o]$. A shared resource is represented by a place containing its free
 units; these units appear in both $M_0$ and $M_f$.
 
+\textbf{Collaborations and several cases.} A collaboration of several pools is mapped to one net with one end
+place $o_k$ per pool. A start transition marks every pool that does not wait for a message; a pool whose start
+event receives a message is created when the message arrives. The case has ended properly in any marking where
+each $o_k$ holds at most one token (one per instance for a pool created by messages) and no other place except
+the resource and control places is marked. Messages that were sent but never received therefore violate proper
+completion; a relaxed setting allows them, as in~\cite{kraeuter}. To study $k$ cases of one process that
+share resources, the source starts with $k$ tokens and $M_f$ has $k$ tokens in $o$.
+
 \textbf{Deadlock.} A marking $M\in R(N,M_0)$ is dead when no transition is enabled. A dead marking other
 than $M_f$ is a deadlock when the sink is empty, and an improper completion when it is not. Formally, a marking
 $M$ satisfying
@@ -339,7 +354,13 @@ the standard documentation field, keeping the files valid BPMN: a process lists 
 \subsection{Step 2: Mapping to a Petri Net}
 Table~\ref{tab:map} adapts the rules of~\cite{zhang} without colours and hierarchy. A sequence flow becomes
 a place, not an arc as in~\cite{zhang}, matching the tokens on flows of~\cite{kraeuter}; a task becomes one
-transition, as~\cite{kraeuter} runs it in one step. The OR-split, resource and dead-end rows are ours. We then apply Algorithm~1 of~\cite{zhang}: every BPMN element must have
+transition, as~\cite{kraeuter} runs it in one step. The OR-split, resource and dead-end rows are ours. Message
+flows become buffer places, as in~\cite{armiawan}; several message flows into one receiver share its inbox, since
+a message from any sender triggers it. A task that both sends and receives, such as a request awaiting its
+reply, sends when it starts and receives before it ends. An OR-join is synchronised with the OR-split that
+opens it, a local approximation of the non-local OR-join of~\cite{corradiniOR}; an OR-join without a matching
+split is treated as an XOR-join, with a warning. A terminate end event empties the places of its pool, which
+extends the firing rule with reset arcs. We then apply Algorithm~1 of~\cite{zhang}: every BPMN element must have
 at least one transition, and every sequence flow must have a place produced by its source and consumed by its
 target.
 
@@ -360,6 +381,13 @@ OR-split & one transition per non-empty subset of branches \\
 Shared resource & a place with its free units; \emph{acquire} adds an input arc, \emph{release} an output arc \\
 Element without outgoing flow & a ``stuck'' place that nothing consumes \\
 Element without incoming flow & an input place that is never marked \\
+Message flow & a buffer place: the sender adds, the receiver takes \\
+Message start event & creates its pool when the message arrives \\
+Task that sends and receives & a start and an end transition \\
+Event-based gateway & one place shared by its branches: the first event wins \\
+OR-join after its OR-split & one transition per subset, guided by a marker \\
+Terminate end event & empties the places of its pool \\
+Interrupting boundary event & a transition competing with its activity \\
 \hline
 \end{tabular}
 \label{tab:map}
@@ -512,7 +540,8 @@ The deployed web application can be accessed at
 The evaluation asks four questions. Does the tool find and repair the defects in our models? Do the repairs keep
 the behaviour that already worked? What happens when several defects interact in one model? And do the verdicts
 and running times hold up against pm4py and against the benchmark of~\cite{kraeuter}? Section~\ref{sec:testset}
-then repeats the main measurements on 240 generated models with known defects.
+then repeats the main measurements on 240 generated models with known defects, Section~\ref{sec:public} on
+published models, and Section~\ref{sec:cases} with several concurrent cases.
 
 \subsection{Models}
 \begin{figure}[htbp]
@@ -811,6 +840,116 @@ elements (median 71, 146 and 212 states), averaged over five runs; pm4py took a 
 The analysis finished within 500~ms on 232 of the 240 models; the slowest, at the state limit, took 1.8~s. The
 full pipeline, which also analyses every candidate fix, took a median of 0.09, 0.52 and 2.1~s.
 
+\subsection{Published Models}
+\label{sec:public}
+We next ran the tool on models that we did not draw. The first set are the eight realistic models of
+Kr\"auter et al.~\cite{kraeuter}: three collaborations of Houhou et al.~\cite{houhou} and five model solutions of
+Camunda's BPMN trainings, which they adapted to run standalone. Their paper reports which soundness
+properties each model violates, which serves as a second baseline (Table~\ref{tab:kraeuter}).
+
+\begin{table}[htbp]
+\caption{Realistic Models of~\cite{kraeuter}: Violated Properties (OtC = Option to Complete, PC = Proper
+Completion, Safe = Safeness)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{|l|c|r|l|l|l|}
+\hline
+\textbf{Model} & \textbf{Pools} & \textbf{S} & \textbf{In~\cite{kraeuter}} & \textbf{Ours, strict} &
+\textbf{Ours, relaxed} \\
+\hline
+e001 & 2 & 33 & -- & -- & -- \\
+e002 & 2 & 29 & -- & -- & -- \\
+e020 & 4 & 964 & -- & -- & -- \\
+credit-sc.-async. & 2 & 57 & -- & -- & -- \\
+credit-sc.-sync. & 2 & 84 & OtC & OtC, PC & OtC \\
+dispatch-of-goods & 1 & 104 & PC, Safe & OtC, PC, Safe & OtC, PC, Safe \\
+recourse & 2 & 103 & -- & OtC, PC & -- \\
+self-service-rest. & 3 & 54 & -- & -- & -- \\
+\hline
+\end{tabular}
+\label{tab:kraeuter}
+\end{center}
+\end{table}
+
+With messages that are never received allowed, as in~\cite{kraeuter}, our verdicts match theirs property by
+property on seven models. On dispatch-of-goods we also report option to complete, because under van der
+Aalst's definition~\cite{aalst} an improper completion cannot reach $M_f$. Under the strict setting, recourse and
+the synchronous credit scoring also violate proper completion: in recourse, for example, the client can pay after
+the clerk has closed the case, and the payment is never received. Every analysis took under 33~ms.
+
+The second set is Camunda's BPMN for Research collection~\cite{bpmnresearch}: 3\,739 diagrams drawn by
+participants of BPMN trainings for four exercises, in English and German, together with the trainers' model
+solutions. The models are mostly small (median 33 reachable states) but realistic: 41\% are collaborations with
+message flows, 52\% use event-based gateways and 44\% timer events. The tool read 3\,732 files (99.8\%) and
+analysed 99.7\% of them without skipping any element. Table~\ref{tab:bfr} gives the verdicts.
+
+\begin{table}[htbp]
+\caption{Verdicts on BPMN for Research~\cite{bpmnresearch}}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{Models} & \textbf{Count} & \textbf{Sound} & \textbf{Unsound} & \textbf{Incon.} & \textbf{Sound, relaxed} \\
+\hline
+Single pool & 2\,213 & 58.2\% & 41.8\% & 0.0\% & 58.2\% \\
+Collaborations & 1\,519 & 29.2\% & 69.9\% & 0.9\% & 39.9\% \\
+All & 3\,732 & 46.4\% & 53.2\% & 0.4\% & 50.7\% \\
+\hline
+\end{tabular}
+\label{tab:bfr}
+\end{center}
+\end{table}
+
+The unsound models contain deadlocks (64.7\%), steps that can never run (42.3\%), improper completions (40.9\%)
+and unsafe flows (13.8\%). Four of the ten model solutions are unsound, the same two exercises in both languages
+for which~\cite{kraeuter} reports violations. The structural check reported a pattern for 1\,337 models, 1\,334
+of them unsound (precision 1.00), but only for 1\,334 of the 1\,987 unsound models (recall 0.67): a third of the
+defects in real models lie outside the six patterns, which is why the state-space analysis is needed.
+
+pm4py gave a verdict on 1\,018 of the 2\,213 single-pool models; its BPMN importer failed on the others. Where
+both tools gave a verdict they agree on 92.7\%. Of the 74 disagreements, 70 are models in which a task has
+several outgoing flows. BPMN defines this as a parallel split~\cite{bpmn}, as~\cite{kraeuter} notes, whereas
+pm4py's importer reads it as a choice: on a minimal model where such a task is followed by an AND-join, pm4py
+reports a deadlock and we report a sound model. Of the remaining four, one involves a boundary event, which
+pm4py ignores, and one an OR-join without a matching OR-split, which we only approximate.
+
+Checking the collection also corrected our mapping, as the development set had done for the structural check:
+tasks that send a request and await its reply, and OR-joins, first produced false deadlocks in some model
+solutions, and the rules of Table~\ref{tab:map} for them were added before the results above were computed.
+The state-space analysis took a median of 0.7~ms and finished within 500~ms on 98.7\% of the models.
+
+\subsection{Several Concurrent Cases}
+\label{sec:cases}
+A single case cannot show conflicts between cases that share staff. Table~\ref{tab:cases} analyses the resource
+models with up to three concurrent cases. Ward visits is a small process that reserves a bed and then a
+doctor, releases both, and later reserves a doctor and then a bed. One case can never block itself, but two cases
+can each hold what the other needs. Pattern P6 flags the opposite order in the diagram although the single-case
+analysis finds the model sound.
+
+\begin{table}[htbp]
+\caption{Several Concurrent Cases Sharing Resources (k = Cases, S = States, D = Deadlocks)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{|l|c|r|r|c|}
+\hline
+\textbf{Model} & \textbf{k} & \textbf{S} & \textbf{D} & \textbf{Good states kept} \\
+\hline
+M5 & 1/2/3 & 20/156/780 & 1/4/9 & all (19/145/715) \\
+D4 & 1/2/3 & 19/136/624 & 1/4/9 & all (18/126/570) \\
+Ward visits & 1/2/3 & 9/36/100 & 0/1/3 & all (--/35/95) \\
+\hline
+\end{tabular}
+\label{tab:cases}
+\end{center}
+\end{table}
+
+For every model and number of cases, a control place built from the siphons of the $k$-case net removed all
+deadlocks and kept every good state, so the controllers remain maximally permissive across cases. The sound
+models M5-fixed, M6 and C1-fixed stay sound for two cases; M6 and C1-fixed reach the state limit at three.
+
 \subsection{Simulation}
 M6 uses assumed durations and probabilities: 30\% of applications are high-risk, 25\% have incomplete
 documents, and requested documents arrive with 80\% probability. All 1\,000 simulated cases complete. Mean
@@ -836,8 +975,8 @@ was analysed again before it was offered, the control places kept all good state
 alternatives were reported but not applied because they change what the business does.
 
 Table~\ref{tab:cap} compares capabilities with the four works of Table~\ref{tab:io}. Ours is the only one that
-combines BPMN, shared resources, repair and a check that the repair keeps good states. It lacks message flows
-between pools, which three of the four support.
+combines BPMN, shared resources, repair and a check that the repair keeps good states; unlike the other BPMN
+checkers, it also analyses several cases competing for the same resources, as the nets of~\cite{wang} do.
 
 \begin{table}[htbp]
 \caption{Capabilities of the Closest Works and Ours (\checkmark{} = yes, (\checkmark) = partly, -- = no)}
@@ -849,8 +988,9 @@ between pools, which three of the four support.
 \textbf{Capability} & \cite{kraeuter} & \cite{zhang} & \cite{wang} & \cite{armiawan} & \textbf{Ours} \\
 \hline
 Works on BPMN & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
-Pools and message flows & \checkmark & \checkmark & -- & \checkmark & -- \\
+Pools and message flows & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
 Shared resources & -- & -- & \checkmark & -- & \checkmark \\
+Several competing cases & -- & -- & \checkmark & -- & \checkmark \\
 Full soundness & \checkmark & (\checkmark) & (\checkmark) & (\checkmark) & \checkmark \\
 Safeness & \checkmark & -- & -- & -- & \checkmark \\
 Trace to the problem & \checkmark & -- & -- & (\checkmark) & \checkmark \\
@@ -883,8 +1023,10 @@ defect each, whereas real models can be unstructured and contain several interac
 injected defects are exactly the six patterns of the structural check, so its perfect score there says little
 about defects of other kinds; the state-space analysis does not depend on the patterns. We limited parallelism
 so that most state spaces stay below a few thousand states. We wrote both the generator and the tool, and all
-running times come from a single machine. Testing on published model collections, such as those used
-in~\cite{kraeuter}, would address the first two threats.
+running times come from a single machine. The published models of Section~\ref{sec:public} address the first two
+threats only in part: they are real and contain several defects at once, but they come from training exercises
+rather than from companies, and they have no ground truth, so for them we report agreement with other tools
+instead of precision and recall.
 
 The repairs are intended to preserve executions that were already able to complete. In the models evaluated,
 every execution that completed before a gateway correction could still complete afterwards. A control place
@@ -892,14 +1034,12 @@ also leaves the process activities unchanged; it regulates when a branch can acq
 wait until the other branch has released them. The permissiveness results provide a check of this property:
 none of the good states was removed in M5, D4 or C1.
 
-The current implementation has several limitations. It treats OR-joins in the same way as XOR-joins and does
-not translate sub-processes, pools, message flows or boundary events. The hierarchical mapping in~\cite{zhang}
-handles several of these constructs, but they are outside the scope of our implementation. For message flows,
-the buffer places of Armiawan et al.~\cite{armiawan} fit our mapping directly: one place per message flow,
-filled by the sending task and emptied by the receiving one. Adding them would let the tool find deadlocks in
-which pools wait for each other's messages. Each model is
-analysed as a single case. Consequently, the tool does not detect competition between separate loan
-applications that share the same officer. We also enumerate all minimal siphons of the net and keep those
+The current implementation has several limitations. An OR-join is synchronised only with an OR-split that
+opens it; other OR-joins are approximated as XOR-joins, unlike the non-local semantics of~\cite{corradiniOR}.
+Sub-processes are treated as single tasks, non-interrupting boundary events are ignored, and a pool created by
+messages may run several instances that we do not tell apart, as coloured tokens~\cite{zhang} would. Several
+cases are supported for single-pool models only, and terminate end events use reset arcs, for which the siphon
+theory of~\cite{wang} does not hold. We also enumerate all minimal siphons of the net and keep those
 emptied in a dead marking, rather than using the mixed-integer method in~\cite{wang}. The number of minimal
 siphons can grow exponentially with the size of the net, so for larger nets that alternative may be necessary. The M6
 durations and probabilities are assumptions rather than measurements from an operational process. Finally,
@@ -909,20 +1049,20 @@ how the case should proceed.
 \section{Conclusion and Future Work}
 \label{sec:concl}
 The evaluation shows that Petri nets can support the detection, diagnosis and prevention of deadlocks in BPMN
-models. Across the 16 evaluated models, the tool identified every injected defect and reported the elements
-involved. Six of the eight faulty models were repaired automatically. The missing recovery paths in M4 and C1
-required manual changes, after which both models passed the soundness check. The staged repair of C1 also
-revealed two defects that were not reachable during the initial analysis. In all three resource-deadlock cases,
-the added control places were maximally permissive. On 240 generated models, the state-space analysis found
-119 of 120 injected defects without a false alarm, every defect was located in the diagram, and the automatic
-repairs made all repairable models sound.
+models, including those caused by shared resources. On our 16 models the tool found every defect and repaired six
+of the eight faulty models automatically; C1 showed that defects hidden behind earlier ones appear only after
+re-analysis. On 240 generated models it found 119 of 120 defects without a false alarm, located every one in the
+diagram and repaired every repairable one. On published models it reported the same violated properties as
+Kr\"auter et al.\ on seven of eight and agreed with pm4py on 92.7\% of 1\,018 models; most disagreements come from how pm4py reads a task with several
+outgoing flows. A third of the unsound public models matched none of the structural patterns, which shows why
+the state-space analysis is needed. In every resource-deadlock case, with one or several concurrent cases, the
+control places were maximally permissive.
 
-There are three practical directions for extending this work. First, coloured tokens, following
-Zhang et al.~\cite{zhang}, could represent several process instances in one net and allow the analysis to
-capture resource conflicts between concurrent loan applications. Second, the mixed-integer siphon detection
-proposed by Wang et al.~\cite{wang} could reduce the need to construct the full reachability graph for larger
-models. Third, replaying each witness trace directly on the BPMN diagram, as in~\cite{kraeuter}, would make
-the diagnosis easier to interpret for users who are not familiar with Petri nets.
+Three directions remain. First, the mixed-integer siphon detection of Wang et al.~\cite{wang} would avoid
+building the full reachability graph for larger models. Second, coloured tokens, as in Zhang et
+al.~\cite{zhang}, would tell apart the instances of pools created by messages and extend the analysis of several
+cases to collaborations. Third, replaying each witness trace on the BPMN diagram, as in~\cite{kraeuter}, would
+make the diagnosis easier to follow for modellers. Testing on models from industry also remains open.
 
 \section*{Acknowledgment}
 We thank the course instructor and teaching assistant of the
@@ -970,6 +1110,20 @@ doi: 10.1007/978-3-540-79396-0\_21.
 \bibitem{fahland} D. Fahland, C. Favre, J. Koehler, N. Lohmann, H. V\"olzer, and K. Wolf, ``Analysis on demand:
 Instantaneous soundness checking of industrial business process models,'' Data Knowl. Eng., vol. 70, no. 5,
 pp. 448--466, 2011, doi: 10.1016/j.datak.2011.01.004.
+\bibitem{bprove} F. Corradini, F. Fornari, A. Polini, B. Re, F. Tiezzi, and A. Vandin, ``BProVe: Tool support for
+business process verification,'' in Proc. 32nd IEEE/ACM Int. Conf. Automated Software Engineering (ASE), 2017,
+pp. 937--942, doi: 10.1109/ASE.2017.8115708.
+\bibitem{corradiniJSS} F. Corradini, F. Fornari, A. Polini, B. Re, F. Tiezzi, and A. Vandin, ``A formal approach for
+the analysis of BPMN collaboration models,'' J. Syst. Softw., vol. 180, Art. no. 111007, 2021,
+doi: 10.1016/j.jss.2021.111007.
+\bibitem{houhou} S. Houhou, S. Baarir, P. Poizat, P. Qu\'einnec, and L. Kahloul, ``A first-order logic verification
+framework for communication-parametric and time-aware BPMN collaborations,'' Inf. Syst., vol. 104,
+Art. no. 101765, 2022, doi: 10.1016/j.is.2021.101765.
+\bibitem{corradiniClass} F. Corradini, C. Muzi, B. Re, and F. Tiezzi, ``A classification of BPMN collaborations
+based on safeness and soundness notions,'' Electron. Proc. Theor. Comput. Sci., vol. 276, pp. 37--52, 2018,
+doi: 10.4204/EPTCS.276.5.
+\bibitem{corradiniOR} F. Corradini, C. Muzi, B. Re, L. Rossi, and F. Tiezzi, ``BPMN 2.0 OR-join semantics: Global
+and local characterisation,'' Inf. Syst., vol. 105, Art. no. 101934, 2022, doi: 10.1016/j.is.2021.101934.
 \bibitem{aalst} W. M. P. van der Aalst, ``The application of Petri nets to workflow management,'' J. Circuits,
 Syst. Comput., vol. 8, no. 1, pp. 21--66, 1998.
 \bibitem{pm4py} A. Berti, S. J. van Zelst, and W. M. P. van der Aalst, ``Process mining for Python (PM4Py):
@@ -978,6 +1132,8 @@ Bridging the gap between process- and data science,'' in Proc. ICPM Demo Track, 
 Available: \url{https://streamlit.io}
 \bibitem{bpmnjs} bpmn.io, ``bpmn-js: A BPMN 2.0 rendering toolkit and web modeler,'' software. [Online].
 Available: \url{https://github.com/bpmn-io/bpmn-js}
+\bibitem{bpmnresearch} Camunda, ``BPMN for research,'' GitHub repository. [Online]. Available:
+\url{https://github.com/camunda/bpmn-for-research}
 \end{thebibliography}
 
 \end{document}

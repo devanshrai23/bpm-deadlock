@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/streamlit-1.67-red)
-![Tests](https://img.shields.io/badge/tests-67%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)
 
 A process model can look correct and still let a case get stuck: a join that waits for a branch that
 never started, a loop that can't be entered, two tasks each holding the resource the other needs.
@@ -32,13 +32,17 @@ get stuck, explains why, repairs the model, and checks the repaired version agai
 
 - **BPMN in, Petri net out.** Reads `.bpmn` files from Camunda Modeler or bpmn.io and maps them to a
   workflow net. A correctness check confirms that every element and flow is mapped.
+- **Collaborations.** Several pools with message flows (each a buffer place), message start events,
+  event-based gateways, OR-joins, terminate end events and interrupting boundary events. Unreceived
+  messages count as an improper end; `strict_messages=False` allows them, as Kräuter et al. do.
 - **Two kinds of detection.** A fast structural check for six known error patterns, and a full
   state-space search that checks soundness (option to complete, proper completion, no dead
   transitions) and safeness.
 - **Explanations.** For every dead state: where the tokens are, which step is waiting for what, and
   the exact sequence of steps that leads there.
 - **Resource deadlocks.** Shared resources (an officer, a system session, a hospital bed) are modelled
-  as places. Circular waits are traced to an empty siphon.
+  as places. Circular waits are traced to an empty siphon. `net.for_cases(k)` analyses k concurrent
+  cases that share the resources.
 - **Repairs.** Mismatched gateways are fixed directly in the BPMN file, which you can download.
   Circular waits get a control place, and the tool checks that it blocks nothing that worked before.
 - **Interactive.** A token game to step through the process by hand, and a timed simulation with
@@ -168,8 +172,18 @@ repairs make all P1, P2, P3 and P6 models sound, and the state-space analysis ta
 The structural check's score is partly by design, since the injected defects are its six patterns. A first,
 development set (seed 2026, `results/testset_dev`) exposed a bug in the P2 check that has since been fixed.
 
-The full results are in `results/results.csv`, `results/complex_case.csv` and
-`results/testset_summary.md`. The project report (IEEE format) is in `report/`.
+**Published models.** On the eight realistic models of Kräuter et al. the tool reports the same violated
+properties as their checker on seven (relaxed messages). On the 3,739 diagrams of Camunda's
+[BPMN for Research](https://github.com/camunda/bpmn-for-research) collection it reads 99.8%, finds 53%
+unsound and takes a median of 0.7 ms. The structural check alone would miss a third of the unsound ones.
+pm4py agrees on 92.7% of the single-pool models it can read; 70 of the 74 disagreements are tasks with
+several outgoing flows, which BPMN defines as a parallel split and pm4py's importer reads as a choice.
+
+**Several cases.** A process can be sound for one case and deadlock for two (`tools/multi_case.py`).
+The control places stay maximally permissive with up to three concurrent cases.
+
+The full results are in `results/results.csv`, `results/complex_case.csv`, `results/testset_summary.md`,
+`results/public_summary.md` and `results/multi_case.csv`. The project report (IEEE format) is in `report/`.
 
 ## Project structure
 
@@ -202,12 +216,15 @@ bpm-deadlock/
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                  # 67 tests
+python -m pytest -q                  # 78 tests
 python tools/complex_case.py         # round-by-round repair of C1
 python tools/benchmark_parallel.py   # parallel-branch benchmark
 python tools/crosscheck_pm4py.py     # compare soundness with pm4py
 python tools/generate_testset.py     # 240 labelled models (seed 2027) in results/testset
 python tools/evaluate_testset.py     # precision, recall, repair and timing on them (about 15 min)
+python tools/multi_case.py           # several concurrent cases sharing resources
+git clone --depth 1 https://github.com/camunda/bpmn-for-research.git
+python tools/evaluate_public.py bpmn-for-research   # 3,739 public models (about 20 min)
 python tools/make_figures.py         # report figures (needs Graphviz installed)
 ```
 
