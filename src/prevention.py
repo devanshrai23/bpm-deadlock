@@ -77,11 +77,13 @@ def permissiveness(net, result, fixed_net, fixed_result):
 def add_monitors(net, siphons):
     """Add one control place V_S per siphon S so S can never become empty.
 
-    This is the siphon-control step of Wang et al. (IEEE TSMC 2023, stage 2).
-    Their stage 1 finds the siphons with mixed-integer programming; we find them
-    from the dead markings instead (siphons.problem_siphons).  For our nets every
-    resource has one unit, the class Wang et al. study, and all monitor arcs
-    then have weight 1, as in their policy.
+    This is the place-invariant construction of Yamalidou et al. (Automatica 1996)
+    that Wang et al. (IEEE TSMC 2023) apply to siphons, their "M-control".  They
+    find the siphons with mixed-integer programming; we find them from the dead
+    markings instead (siphons.problem_siphons).  Some arcs can need a weight of 2
+    or more even when every resource has one unit; Wang et al. then split the
+    constraint into several weight-1 control places, which we do not do.
+    permissiveness() reports whether all weights came out as 1.
 
     For every transition t let d(t) = tokens t puts into S - tokens t takes from S.
     The monitor V_S gets an arc  t -> V_S  of weight d(t) when d(t) > 0

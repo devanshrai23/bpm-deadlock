@@ -122,9 +122,11 @@ system, which keeps the number of added places small.
 
 Wang et al.~\cite{wang} consider a class of Petri nets in which each resource place initially contains one
 token. They use a mixed-integer program to identify a particular class of siphons that can become empty. This
-avoids the need to enumerate every siphon or construct the full reachability graph. A control place with unit
-arc weights is added for each identified siphon. The resulting controller is maximally permissive within the
-setting they study: it excludes states that would lead to deadlock while retaining the other states.
+avoids the need to enumerate every siphon or construct the full reachability graph. Each such siphon gets a
+control place built from a place invariant, the construction of Yamalidou et al.~\cite{yamalidou}; when that
+place would need an arc of weight two or more, they split its constraint into several control places whose arcs
+all have weight one. Within the class of nets they study, the resulting controller is maximally permissive: it
+excludes states that would lead to deadlock while retaining the other states.
 
 \subsection{Mapping BPMN to Petri Nets}
 Dijkman et al.~\cite{dijkman} gave BPMN a formal semantics by mapping its elements to Petri nets, which made
@@ -373,8 +375,8 @@ an XOR-split. Both alternatives are analysed; the join-side fix is preferred bec
 routing decision. The selected change is written to the BPMN XML. P4 requires a business decision about the
 recovery path, so the tool provides a suggestion rather than applying a fix.
 
-For P6, we add a control place $V_S$ to each problematic siphon $S$, following the second stage
-of~\cite{wang}. Define
+For P6, we add a control place $V_S$ to each problematic siphon $S$, using the place-invariant construction
+of~\cite{yamalidou} that Wang et al.~\cite{wang} apply to siphons. Define
 \begin{equation}
 d(t)=\sum_{p\in S}\big(W(t,p)-W(p,t)\big),
 \end{equation}
@@ -384,12 +386,14 @@ invariant~\cite{murata}, so
 \begin{equation}
 M(S)=M(V_S)+1\ge 1
 \end{equation}
-and $S$ is never emptied. All our resources have one unit, the class studied in~\cite{wang}, and every arc of
-$V_S$ then has weight one.
+and $S$ is never emptied. Some arcs of $V_S$ can need a weight of two or more even when every resource has
+one unit, and Wang et al.\ then split the constraint into several control places; we do not implement this
+step. In our three resource models every arc of $V_S$ has weight one, which the tool checks.
 
 To measure the effect of a control place, we call an original-net marking \emph{good} if $M_f$ is still
 reachable from it. We project controlled-net markings onto the original places and count the good markings
-that remain. Retaining all of them makes the controller maximally permissive, as in~\cite{wang}.
+that remain. Retaining all of them makes the controller maximally permissive. Wang et al.~\cite{wang} prove
+this property for their class of nets; our workflow nets are outside that class, so we measure it instead.
 
 \subsection{Step 6: Re-Analysis and Verification}
 After each repair, the tool remaps and re-analyses the BPMN model. It is accepted only when it is sound and
@@ -777,6 +781,8 @@ Procedia, vol. 22, pp. 656--659, 2011, doi: 10.1016/j.phpro.2011.11.102.
 \bibitem{lizhou} Z. W. Li and M. C. Zhou, ``Elementary siphons of Petri nets and their application to deadlock
 prevention in flexible manufacturing systems,'' IEEE Trans. Syst., Man, Cybern. A, vol. 34, no. 1, pp. 38--51,
 2004.
+\bibitem{yamalidou} K. Yamalidou, J. Moody, M. Lemmon, and P. Antsaklis, ``Feedback control of Petri nets based on
+place invariants,'' Automatica, vol. 32, no. 1, pp. 15--28, 1996.
 \bibitem{dijkman} R. M. Dijkman, M. Dumas, and C. Ouyang, ``Semantics and analysis of business process models in
 BPMN,'' Inf. Softw. Technol., vol. 50, no. 12, pp. 1281--1294, 2008.
 \bibitem{mutarraf} M. U. Mutarraf, K. Barkaoui, Z. Li, N. Wu, and T. Qu, ``Transformation of business process
