@@ -34,12 +34,16 @@ def bpmn_to_petri(model):
                 net.arc_out(t, p)
             continue
 
+        # a node with no incoming flow (and not a start event) can never run: its input place is never
+        # marked. Without this place its transition would have no input at all and could fire forever.
+        if not ins:
+            ins = [net.add_place("unreached_" + n.id, f"before '{label}' (no incoming flow)", "stuck")]
+
         if n.kind == "end":
-            for k, p in enumerate(ins or [None]):
+            for k, p in enumerate(ins):
                 t = net.add_transition(f"t_{n.id}" + (f"_{k}" if len(ins) > 1 else ""), label,
                                        bpmn_id=n.id, silent=True)
-                if p:
-                    net.arc_in(p, t)
+                net.arc_in(p, t)
                 net.arc_out(t, "o")
             continue
 

@@ -193,3 +193,21 @@ def test_split_fix_writes_valid_parallel_gateway():
     assert changes
     assert "default=" not in new_xml and "conditionExpression" not in new_xml
     assert run_pipeline(new_xml)["result"]["sound"]
+
+
+def test_element_without_incoming_flow_is_dead_not_unbounded():
+    """A task nothing leads to can never run; it must not fire forever and blow up the state space."""
+    xml = _bpmn('<startEvent id="s"/><exclusiveGateway id="m"/><endEvent id="e"/>' + _task("A") + _task("U"),
+                [("s", "A"), ("A", "m"), ("U", "m"), ("m", "e")])
+    r = analyse(bpmn_to_petri(parse_bpmn(xml)))
+    assert not r["truncated"] and not r["unbounded"]
+    assert r["verdict"] == "unsound" and "t_U" in r["dead_transitions"]
+
+
+def test_generated_testset_labels(tmp_path):
+    """Generated sound models are sound; every model with an injected defect is not."""
+    from tools.generate_testset import generate
+    rows = generate(out=tmp_path, seed=7, sound=6, per_defect=2)
+    for row in rows:
+        verdict = analyse(bpmn_to_petri(parse_bpmn((tmp_path / f"{row['model']}.bpmn").read_text())))["verdict"]
+        assert (verdict == "sound") == (row["label"] == "sound"), row["model"]
