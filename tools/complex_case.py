@@ -119,6 +119,7 @@ if __name__ == "__main__":
 
     # figures: Petri net of the original model with its first dead marking highlighted, and with the monitor
     fig = ROOT / "results" / "figures"
+    fig.mkdir(parents=True, exist_ok=True)
     c = explain(n0, r0["dead_markings"][0])
     # for the report: only the part up to the main AND-join, where all three deadlocks occur
     after = {"decide", "outcome", "approve", "reject", "refer", "dec_join", "notify_split", "email", "sms",

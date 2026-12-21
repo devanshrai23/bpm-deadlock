@@ -57,23 +57,4 @@ fig.tight_layout()
 fig.savefig(FIG / "sim_M6.png", dpi=200)
 print("M6 simulation:", {k: v for k, v in sim.items() if k not in ("times", "fire_counts")})
 
-# framework diagram
-FRAME = """digraph F { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#1d4ed8",
-fontname="Helvetica", fontsize=11]; edge [color="#374151"];
-a [label="1. Process modeling\\n(BPMN 2.0 XML)"]; b [label="2. Petri-net\\nconversion"];
-c [label="3. Deadlock detection\\nstructural + reachability"]; d [label="Deadlock?", shape=diamond, fillcolor="white"];
-e [label="4. Cause identification\\n(dead marking, siphon)"]; f [label="5. Prevention rule\\n(join fix, recovery, monitor)"];
-g [label="6. Verified sound model", fillcolor="#dcfce7", color="#15803d"];
-a->b->c->d; d->g [label="no"]; d->e [label="yes"]; e->f; f->b [label="re-analyze", constraint=false]; }"""
-dot(FRAME, "framework")
-
-# architecture diagram
-ARCH = """digraph A { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="white", fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
-in [label=".bpmn file\\n(Camunda Modeler)", fillcolor="#fef3c7"];
-p [label="bpmn_parser"]; t [label="transformer"]; n [label="petri_net"]; s [label="structural"];
-r [label="reachability"]; si [label="siphons"]; dg [label="diagnosis"]; pv [label="prevention"]; sm [label="simulate"];
-ev [label="evolution"];
-ui [label="Streamlit app\\n(app.py + visualize)", fillcolor="#dbeafe"];
-in->p->t->n; p->s; n->r->dg; n->si->dg; dg->pv; pv->t [label="fixed model"]; pv->ev; n->sm; s->ui; r->ui; dg->ui; pv->ui; ev->ui; sm->ui; }"""
-dot(ARCH, "architecture")
 print("figures in", FIG)
