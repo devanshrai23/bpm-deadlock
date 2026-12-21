@@ -245,8 +245,8 @@ Fig.~\ref{fig:framework} gives an overview of the method. A BPMN model, annotate
 durations, is mapped to a Petri net. Two detection methods run on the net: a structural check for six error
 patterns and a search of the full state space. When the net is not sound, the tool explains each dead marking,
 proposes or applies a repair and sends the changed model back through mapping and detection. The loop ends when
-the model is sound, and a timed simulation of the final model follows. The red labels in the figure show where
-each gap from Section~\ref{sec:gap} is handled: resources become places in Step~2 and are checked by pattern P6
+the model is sound, and a timed simulation of the final model follows. Each gap from
+Section~\ref{sec:gap} is handled by specific steps: resources become places in Step~2 and are checked by pattern P6
 in Step~3 (G1), empty siphons are traced to BPMN tasks and controlled in Steps~4 and~5 (G2), and every repair is
 re-analysed in Step~6 (G3).
 
