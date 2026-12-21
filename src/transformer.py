@@ -12,50 +12,92 @@ def _resources_of(node, key):
     return [r.strip() for r in node.doc.get(key, "").split(",") if r.strip()]
 
 
-def bpmn_to_petri(model):
+def bpmn_to_petri(model, strict_messages=True):
+    """Map a BPMN model to a workflow net.
+
+    strict_messages: a collaboration has ended properly only when every message sent was also received.
+    With False, messages nobody received may be left over at the end, as in Kraeuter et al.
+    """
+    collab = len(model.pools) > 1      # several pools: each gets its own start and end place
     net = PetriNet(model.name)
     net.add_place("i", "start (source)", "source")
-    net.add_place("o", "end (sink)", "sink")
+    if not collab:
+        net.add_place("o", "end (sink)", "sink")
     for r in model.resources:
         net.add_place("r_" + r, f"{r} (free)", "resource")
+    owner = {}                         # place -> pool, for terminate end events
 
-    fp = {f.id: _flow_place(net, model, f) for f in model.flows.values()}
+    def place(pid, label, kind, pool):
+        owner[pid] = pool
+        return net.add_place(pid, label, kind)
 
+    # event-based gateway: all its outgoing flows share one place, so the first event to happen wins
+    shared = {}
     for n in model.nodes.values():
-        ins = [fp[f.id] for f in model.incoming(n.id)]
+        if n.kind == "event" and model.outgoing(n.id):
+            eb = place("eb_" + n.id, f"after '{model.label(n.id)}' (first event wins)", "internal", n.pool)
+            for f in model.outgoing(n.id):
+                shared[f.id] = eb
+    fp = {}
+    for f in model.flows.values():
+        fp[f.id] = shared.get(f.id) or _flow_place(net, model, f)
+        owner[fp[f.id]] = model.nodes[f.src].pool
+
+    def begin(pool):
+        return place("start_" + pool, f"{model.pools[pool]} started", "internal", pool) if collab else "i"
+
+    def finish(pool):
+        return place("end_" + pool, f"{model.pools[pool]} finished", "sink", pool) if collab else "o"
+
+    # a message start event with an incoming message flow creates its pool when the message arrives
+    triggered = {mf.tgt for mf in model.messages.values()}
+
+    main = {}       # BPMN element -> transitions that perform it (they send and receive its messages)
+    task_src = {}   # activity -> its input places (a boundary event competes for them)
+    terminating = []
+    for n in model.nodes.values():
+        if n.kind == "boundary":
+            continue
+        ins = list(dict.fromkeys(fp[f.id] for f in model.incoming(n.id)))
         outs_flows = model.outgoing(n.id)
-        outs = [fp[f.id] for f in outs_flows]
+        outs = list(dict.fromkeys(fp[f.id] for f in outs_flows))
         label = model.label(n.id)
 
         if n.kind == "start":
             t = net.add_transition("t_" + n.id, label, bpmn_id=n.id, silent=True)
-            net.arc_in("i", t)
+            if not (collab and n.id in triggered):
+                net.arc_in(begin(n.pool), t)
             for p in outs:
                 net.arc_out(t, p)
+            main[n.id] = [t]
             continue
 
         # a node with no incoming flow (and not a start event) can never run: its input place is never
         # marked. Without this place its transition would have no input at all and could fire forever.
         if not ins:
-            ins = [net.add_place("unreached_" + n.id, f"before '{label}' (no incoming flow)", "stuck")]
+            ins = [place("unreached_" + n.id, f"before '{label}' (no incoming flow)", "stuck", n.pool)]
 
         if n.kind == "end":
+            main[n.id] = []
             for k, p in enumerate(ins):
                 t = net.add_transition(f"t_{n.id}" + (f"_{k}" if len(ins) > 1 else ""), label,
                                        bpmn_id=n.id, silent=True)
                 net.arc_in(p, t)
-                net.arc_out(t, "o")
+                net.arc_out(t, finish(n.pool))
+                main[n.id].append(t)
+                if n.event == "terminate":
+                    terminating.append((t, n.pool))
             continue
 
         # a node with no outgoing flow (and not an end event) is a dead end:
         # its token goes into a "stuck" place that nothing ever consumes.
         if not outs:
-            outs = [net.add_place("stuck_" + n.id, f"after '{label}' (no outgoing flow)", "stuck")]
+            outs = [place("stuck_" + n.id, f"after '{label}' (no outgoing flow)", "stuck", n.pool)]
 
         if n.kind == "task":
             src = ins
             if len(ins) > 1:   # several incoming flows into a task = implicit XOR-merge
-                m = net.add_place("m_" + n.id, f"before '{label}'", "internal")
+                m = place("m_" + n.id, f"before '{label}'", "internal", n.pool)
                 for k, p in enumerate(ins):
                     tm = net.add_transition(f"t_{n.id}_merge{k}", f"merge into {label}", bpmn_id=n.id, silent=True)
                     net.arc_in(p, tm)
@@ -72,6 +114,7 @@ def bpmn_to_petri(model):
             for r in _resources_of(n, "release") + _resources_of(n, "uses"):
                 net.add_place("r_" + r, f"{r} (free)", "resource")
                 net.arc_out(t, "r_" + r)
+            main[n.id], task_src[n.id] = [t], src
             continue
 
         if n.kind == "and":
@@ -82,10 +125,19 @@ def bpmn_to_petri(model):
                 net.arc_out(t, p)
             continue
 
+        if n.kind == "event":   # one transition per incoming flow, each into the shared place
+            for k, p in enumerate(ins):
+                t = net.add_transition(f"t_{n.id}" + (f"_in{k}" if len(ins) > 1 else ""), label,
+                                       bpmn_id=n.id, silent=True)
+                net.arc_in(p, t)
+                for q in outs:
+                    net.arc_out(t, q)
+            continue
+
         # XOR / OR gateway
         src = ins
         if len(ins) > 1 and len(outs) > 1:   # mixed gateway: merge first, then split
-            m = net.add_place("m_" + n.id, f"inside '{label}'", "internal")
+            m = place("m_" + n.id, f"inside '{label}'", "internal", n.pool)
             for k, p in enumerate(ins):
                 tj = net.add_transition(f"t_{n.id}_in{k}", f"{label} (merge)", bpmn_id=n.id, silent=True)
                 net.arc_in(p, tj)
@@ -121,8 +173,52 @@ def bpmn_to_petri(model):
                 net.arc_in(p, t)
             net.arc_out(t, p_out)
 
+    # interrupting boundary event: instead of the activity it sits on, take the boundary path
+    for n in model.nodes.values():
+        if n.kind != "boundary":
+            continue
+        label = model.label(n.id)
+        src = task_src.get(n.attached_to) or [place("unreached_" + n.id, f"before '{label}' (not attached)",
+                                                     "stuck", n.pool)]
+        outs = list(dict.fromkeys(fp[f.id] for f in model.outgoing(n.id))) or \
+            [place("stuck_" + n.id, f"after '{label}' (no outgoing flow)", "stuck", n.pool)]
+        attached = model.label(n.attached_to) if n.attached_to in model.nodes else n.attached_to
+        t = net.add_transition("t_" + n.id, f"{label} (on '{attached}')", bpmn_id=n.id)
+        for p in src:
+            net.arc_in(p, t)
+        for p in outs:
+            net.arc_out(t, p)
+        main[n.id] = [t]
+
+    # message flow: a buffer place filled by the sender and emptied by the receiver
+    for mf in model.messages.values():
+        label = f"message{' ' + repr(mf.name) if mf.name else ''}: {model.label(mf.src)} → {model.label(mf.tgt)}"
+        pm = net.add_place("msg_" + mf.id, label, "message")
+        for t in main.get(mf.src, []):
+            net.arc_out(t, pm)
+        for t in main.get(mf.tgt, []):
+            net.arc_in(pm, t)
+
+    if collab:   # the case starts the pools that do not wait for a message; it ends when all started pools have
+        pools = [pl for pl in model.pools
+                 if any(n.pool == pl and n.kind == "start" and n.id not in triggered for n in model.nodes.values())]
+        t0 = net.add_transition("t_start_all", "start the case", bpmn_id="", silent=True)
+        net.arc_in("i", t0)
+        for pl in pools:
+            net.arc_out(t0, begin(pl))
+        net.end_places = {finish(pl) for pl in model.pools
+                          if any(n.pool == pl and n.kind == "end" for n in model.nodes.values())}
+        net.place_pool = owner
+        net.strict_messages = strict_messages
+
+    for t, pool in terminating:   # terminate end event: the rest of its pool stops
+        end_place = finish(pool)
+        net.transitions[t].resets = tuple(sorted(p for p, pl in owner.items() if pl == pool and p != end_place)) + \
+            (end_place,)
+
+    net.flow_places = fp
     net.m0 = {"i": 1}
-    net.mf = {"o": 1}
+    net.mf = {} if collab else {"o": 1}
     for p in net.places.values():
         if p.kind == "resource":
             r = p.id[2:]
@@ -148,8 +244,9 @@ def check_mapping(model, net):
     for n in model.nodes.values():
         if n.id not in by_node:
             errors.append(f"BPMN element '{model.label(n.id)}' has no transition")
+    places = getattr(net, "flow_places", {})
     for f in model.flows.values():
-        p = "p_" + f.id
+        p = places.get(f.id, "p_" + f.id)
         if p not in net.places:
             errors.append(f"sequence flow {f.id} has no place")
             continue
@@ -157,4 +254,13 @@ def check_mapping(model, net):
             errors.append(f"flow {f.id}: place not produced by '{model.label(f.src)}'")
         if not any(p in net.pre[t] for t in by_node.get(f.tgt, [])):
             errors.append(f"flow {f.id}: place not consumed by '{model.label(f.tgt)}'")
+    for mf in model.messages.values():
+        p = "msg_" + mf.id
+        if p not in net.places:
+            errors.append(f"message flow {mf.id} has no place")
+            continue
+        if not any(p in net.post[t] for t in by_node.get(mf.src, [])):
+            errors.append(f"message flow {mf.id}: not sent by '{model.label(mf.src)}'")
+        if not any(p in net.pre[t] for t in by_node.get(mf.tgt, [])):
+            errors.append(f"message flow {mf.id}: not received by '{model.label(mf.tgt)}'")
     return errors

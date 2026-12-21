@@ -342,8 +342,7 @@ def page_token_game(name, xml, out):
                 game["marking"] = net.fire(t, game["marking"])
                 st.rerun()
         if not enabled:
-            reached_end = ({p: n for p, n in game["marking"].items() if n} ==
-                           {p: n for p, n in net.mf.items() if n})
+            reached_end = net.is_final(game["marking"])
             if reached_end:
                 st.success("The case finished correctly.")
             else:

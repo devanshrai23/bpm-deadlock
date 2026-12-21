@@ -13,6 +13,10 @@ def run_case(net, rng, max_steps=5000):
             t = rng.choices(enabled, weights=weights)[0]
             for p, w in net.pre[t].items():
                 m[p] -= w
+            for p in net.transitions[t].resets:      # terminate: the pool's other work stops now
+                m[p] = 0
+                running = [r for r in running if p not in net.post[r[2]]]
+                heapq.heapify(running)
             heapq.heappush(running, (now + net.transitions[t].time, steps, t))
             fired.append(t)
             continue
@@ -22,7 +26,7 @@ def run_case(net, rng, max_steps=5000):
         for p, w in net.post[t].items():
             m[p] = m.get(p, 0) + w
     m = {p: n for p, n in m.items() if n}
-    done = m == {p: n for p, n in net.mf.items() if n}
+    done = net.is_final(m)
     return {"completed": done, "time": now, "fired": fired, "end_marking": m}
 
 

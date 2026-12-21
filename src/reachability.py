@@ -65,9 +65,16 @@ def build_graph(net, max_states=MAX_STATES):
 
 
 def classify(net, m):
-    if key(m) == key(net.mf):
+    if net.is_final(m):
         return "final"
-    return "improper completion" if m.get("o", 0) >= 1 else "deadlock"
+    ends = getattr(net, "end_places", None)
+    if not ends:
+        return "improper completion" if net.ended(m) else "deadlock"
+    # collaboration: a pool still holding work is stuck (deadlock); if only end tokens and unreceived
+    # messages remain, every started pool has finished but not cleanly (improper completion)
+    stuck = any(n and p not in ends and net.places[p].kind not in ("message", "resource", "monitor")
+                for p, n in m.items())
+    return "deadlock" if stuck or not net.ended(m) else "improper completion"
 
 
 def analyse(net, max_states=MAX_STATES):
@@ -75,7 +82,6 @@ def analyse(net, max_states=MAX_STATES):
     t0 = time.perf_counter()
     rg = build_graph(net, max_states)
     succ = rg.succ()
-    final_key = key(net.mf)
 
     dead = [i for i, out in succ.items() if not out and i not in rg.cut]
     problems = []
@@ -86,7 +92,7 @@ def analyse(net, max_states=MAX_STATES):
                              "trace": rg.trace_to(i)})
 
     # option to complete: reverse search from the final marking
-    finals = [i for i, m in enumerate(rg.markings) if key(m) == final_key]
+    finals = [i for i, m in enumerate(rg.markings) if net.is_final(m)]
     can_finish = set(finals)
     rev = {i: [] for i in range(len(rg.markings))}
     for a, _, b in rg.edges:
@@ -101,7 +107,8 @@ def analyse(net, max_states=MAX_STATES):
     dead_set = set(dead)
     livelocks = [i for i in range(len(rg.markings)) if i not in can_finish and i not in dead_set]
 
-    proper = not any(m.get("o", 0) >= 1 and key(m) != final_key for m in rg.markings)
+    proper = not any(net.improper(m) for m in rg.markings) and \
+        not any(p["kind"] == "improper completion" for p in problems)
     fired = {t for _, t, _ in rg.edges}
     dead_transitions = [t for t in net.transitions if t not in fired]
 

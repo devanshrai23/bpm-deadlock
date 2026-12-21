@@ -229,3 +229,85 @@ def test_improper_completion_points_at_the_merge():
     out = run_pipeline((MODELS / "D3_leave_request.bpmn").read_text())
     named = {out["model"].label(n) for c in out["causes"] for n in c["bpmn_nodes"]}
     assert "XOR-merge" in named
+
+
+# ---- collaborations: pools, message flows and events ------------------------------------
+def _collab(pools, messages=()):
+    """pools: {pool_id: (elements_xml, [(src, tgt), ...])}; messages: [(src, tgt), ...]."""
+    parts = "".join(f'<participant id="part_{p}" name="{p}" processRef="{p}"/>' for p in pools)
+    msgs = "".join(f'<messageFlow id="m{i}" sourceRef="{a}" targetRef="{b}"/>' for i, (a, b) in enumerate(messages))
+    procs = ""
+    for p, (els, flows) in pools.items():
+        fl = "".join(f'<sequenceFlow id="{p}_f{i}" sourceRef="{a}" targetRef="{b}"/>' for i, (a, b) in enumerate(flows))
+        procs += f'<process id="{p}">{els}{fl}</process>'
+    return (_HEAD.replace('<process id="p">', "") + f'<collaboration id="c">{parts}{msgs}</collaboration>'
+            + procs + "</definitions>")
+
+
+MSG_START = '<startEvent id="{}"><messageEventDefinition/></startEvent>'
+MSG_CATCH = '<intermediateCatchEvent id="{}"><messageEventDefinition/></intermediateCatchEvent>'
+TIMER = '<intermediateCatchEvent id="{}"><timerEventDefinition/></intermediateCatchEvent>'
+
+
+def test_request_reply_between_pools_is_sound():
+    xml = _collab({"A": ('<startEvent id="as"/>' + _task("ask") + MSG_CATCH.format("reply") + '<endEvent id="ae"/>',
+                         [("as", "ask"), ("ask", "reply"), ("reply", "ae")]),
+                   "B": (MSG_START.format("bs") + _task("answer") + '<endEvent id="be"/>',
+                         [("bs", "answer"), ("answer", "be")])},
+                  [("ask", "bs"), ("answer", "reply")])
+    out = run_pipeline(xml)
+    assert len(out["model"].pools) == 2 and len(out["model"].messages) == 2
+    assert out["mapping_errors"] == [] and out["result"]["sound"]
+
+
+def test_circular_message_wait_is_a_deadlock():
+    """Each pool waits for the other's message before sending its own."""
+    xml = _collab({"A": ('<startEvent id="as"/>' + MSG_CATCH.format("a_wait") + _task("a_send") + '<endEvent id="ae"/>',
+                         [("as", "a_wait"), ("a_wait", "a_send"), ("a_send", "ae")]),
+                   "B": ('<startEvent id="bs"/>' + MSG_CATCH.format("b_wait") + _task("b_send") + '<endEvent id="be"/>',
+                         [("bs", "b_wait"), ("b_wait", "b_send"), ("b_send", "be")])},
+                  [("a_send", "b_wait"), ("b_send", "a_wait")])
+    r = run_pipeline(xml)["result"]
+    assert not r["sound"] and len(r["deadlocks"]) == 1
+
+
+def test_pool_started_by_a_message_that_never_comes_is_not_a_deadlock():
+    """A message start event creates its pool only when the message arrives (Kraeuter et al.'s recourse model)."""
+    xml = _collab({"A": ('<startEvent id="as"/><exclusiveGateway id="x"/><exclusiveGateway id="j"/>' + _task("send")
+                         + _task("skip") + '<endEvent id="ae"/>',
+                         [("as", "x"), ("x", "send"), ("x", "skip"), ("send", "j"), ("skip", "j"), ("j", "ae")]),
+                   "B": (MSG_START.format("bs") + _task("work") + '<endEvent id="be"/>', [("bs", "work"), ("work", "be")])},
+                  [("send", "bs")])
+    r = run_pipeline(xml)["result"]
+    assert r["sound"] and not r["dead_markings"]
+
+
+def test_event_based_gateway_lets_the_first_event_win():
+    """Mapped as an XOR-split, A could wait for a message B never sends; as a deferred choice the timer wins."""
+    xml = _collab({"A": ('<startEvent id="as"/><eventBasedGateway id="g"/>' + MSG_CATCH.format("msg") + TIMER.format("tm")
+                         + '<endEvent id="ae1"/><endEvent id="ae2"/>',
+                         [("as", "g"), ("g", "msg"), ("g", "tm"), ("msg", "ae1"), ("tm", "ae2")]),
+                   "B": ('<startEvent id="bs"/><exclusiveGateway id="x"/><exclusiveGateway id="j"/>' + _task("send")
+                         + _task("skip") + '<endEvent id="be"/>',
+                         [("bs", "x"), ("x", "send"), ("x", "skip"), ("send", "j"), ("skip", "j"), ("j", "be")])},
+                  [("send", "msg")])
+    net = bpmn_to_petri(parse_bpmn(xml), strict_messages=False)
+    r = analyse(net)
+    assert r["deadlocks"] == [] and r["sound"]
+    assert analyse(bpmn_to_petri(parse_bpmn(xml)))["improper"]   # strict: a message B sent may stay unread
+
+
+def test_terminate_end_event_stops_the_other_branch():
+    xml = _bpmn('<startEvent id="s"/><parallelGateway id="sp"/><endEvent id="t">'
+                '<terminateEventDefinition/></endEvent><endEvent id="e"/>' + _task("A") + _task("B"),
+                [("s", "sp"), ("sp", "A"), ("sp", "B"), ("A", "t"), ("B", "e")])
+    r = analyse(bpmn_to_petri(parse_bpmn(xml)))
+    assert r["deadlocks"] == [] and r["final_reachable"]
+
+
+def test_interrupting_boundary_event_is_an_alternative_path():
+    xml = _bpmn('<startEvent id="s"/><boundaryEvent id="b" attachedToRef="A"><timerEventDefinition/></boundaryEvent>'
+                '<exclusiveGateway id="j"/><endEvent id="e"/>' + _task("A") + _task("Late"),
+                [("s", "A"), ("A", "j"), ("b", "Late"), ("Late", "j"), ("j", "e")])
+    out = run_pipeline(xml)
+    assert out["result"]["sound"] and "P5" not in {i["code"] for i in out["issues"]}

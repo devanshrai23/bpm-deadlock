@@ -50,7 +50,6 @@ def net_to_dot(net, marking=None, red_places=(), red_transitions=(), enabled=(),
 def graph_to_dot(net, result, max_nodes=150):
     rg = result["graph"]
     bad = {d["index"]: d["kind"] for d in result["dead_markings"]}
-    final = key(net.mf)
     n = min(len(rg.markings), max_nodes)
     L = ["digraph RG {", "rankdir=TB; nodesep=0.25; ranksep=0.35;",
          'node [fontname="Helvetica", fontsize=9, shape=box, style="rounded,filled", fillcolor="white"];',
@@ -60,7 +59,7 @@ def graph_to_dot(net, result, max_nodes=150):
         label = f"M{i}\\n" + "\\n".join(f"{p}" + (f"×{c}" if c > 1 else "") for p, c in sorted(m.items()))
         if i in bad:
             style = 'fillcolor="#fecaca", color="#dc2626", penwidth=2'
-        elif key(m) == final:
+        elif net.is_final(m):
             style = 'fillcolor="#bbf7d0", color="#15803d", penwidth=2'
         elif i == 0:
             style = 'fillcolor="#dbeafe"'

@@ -98,11 +98,16 @@ def _dead_ends(model):
 def _unreachable(model):
     starts = [n.id for n in model.nodes.values() if n.kind == "start"]
     seen, stack = set(starts), list(starts)
+    boundary = {}
+    for n in model.nodes.values():
+        if n.kind == "boundary":
+            boundary.setdefault(n.attached_to, []).append(n.id)
     while stack:
-        for f in model.outgoing(stack.pop()):
-            if f.tgt not in seen:
-                seen.add(f.tgt)
-                stack.append(f.tgt)
+        nid = stack.pop()
+        for nxt in [f.tgt for f in model.outgoing(nid)] + boundary.get(nid, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                stack.append(nxt)
     return [{"code": "P5", "severity": "warning", "title": "Unreachable element", "nodes": [n.id],
              "message": f"'{model.label(n.id)}' cannot be reached from the start event.",
              "fix": "Connect it to the flow or delete it.", "auto_fix": None}
@@ -152,7 +157,7 @@ def _resource_order(model):
 def check(model):
     issues = []
     issues += _split_join_mismatch(
-        model, ("xor", "or"), "and", "P1", "deadlock", "XOR-split closed by AND-join",
+        model, ("xor", "or", "event"), "and", "P1", "deadlock", "XOR-split closed by AND-join",
         "'{split}' starts only ONE of its branches, but '{join}' waits for ALL of them.",
         "Replace '{join}' by an XOR-join (merge).")
     issues += _and_join_loops(model)

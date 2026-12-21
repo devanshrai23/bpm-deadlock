@@ -18,6 +18,7 @@ class Transition:
     time: float = 0.0      # duration used by the simulation
     prob: float = 1.0      # branch weight used by the simulation
     silent: bool = False   # routing transition (gateway / event), not a real task
+    resets: tuple = ()     # places emptied when it fires (a terminate end event ends its whole pool)
 
 
 @dataclass
@@ -65,9 +66,49 @@ class PetriNet:
         new = dict(m)
         for p, w in self.pre[t].items():
             new[p] -= w
+        for p in self.transitions[t].resets:
+            new[p] = 0
         for p, w in self.post[t].items():
             new[p] = new.get(p, 0) + w
         return {p: n for p, n in new.items() if n}
+
+    # ---- end of a case ----------------------------------------------------
+    # A net built from one process ends in its single final marking mf. A net built from a collaboration
+    # names end_places instead (one per pool): it has ended properly when each holds at most one token,
+    # at least one does, and nothing else is left apart from free resources and control places.
+    def is_final(self, m):
+        ends = getattr(self, "end_places", None)
+        if not ends:
+            return {p: n for p, n in m.items() if n} == {p: n for p, n in self.mf.items() if n}
+        relaxed = not getattr(self, "strict_messages", True)
+        for p, place in self.places.items():
+            n = m.get(p, 0)
+            if place.kind == "message" and relaxed:     # a message nobody received may be left over
+                continue
+            if place.kind in ("resource", "monitor"):
+                if n != self.m0.get(p, 0):
+                    return False
+            elif n and (p not in ends or n > 1):
+                return False
+        return any(m.get(p, 0) for p in ends)
+
+    def ended(self, m):
+        """Some part of the case has reached its end (the sink, or a pool's end place)."""
+        return any(m.get(p, 0) for p in (getattr(self, "end_places", None) or ("o",)))
+
+    def improper(self, m):
+        """A pool ended while work is left in it, or ended twice (proper completion is violated)."""
+        ends = getattr(self, "end_places", None)
+        if not ends:
+            return m.get("o", 0) >= 1 and not self.is_final(m)
+        pool_of = getattr(self, "place_pool", {})
+        for e in ends:
+            if m.get(e, 0) >= 2:
+                return True
+            if m.get(e, 0) == 1 and any(m.get(p, 0) for p, pl in pool_of.items()
+                                         if pl == pool_of.get(e) and p != e and self.places[p].kind != "message"):
+                return True
+        return False
 
     # ---- helpers --------------------------------------------------------
     def preset_of_place(self, p):     # transitions that put tokens into p
@@ -87,7 +128,8 @@ class PetriNet:
         return json.dumps({
             "name": self.name,
             "places": [{"id": p.id, "label": p.label, "kind": p.kind} for p in self.places.values()],
-            "transitions": [{"id": t.id, "label": t.label, "time": t.time, "prob": t.prob}
+            "transitions": [{"id": t.id, "label": t.label, "time": t.time, "prob": t.prob,
+                             **({"resets": list(t.resets)} if t.resets else {})}
                             for t in self.transitions.values()],
             "arcs": [[p, t, w] for t in self.pre for p, w in self.pre[t].items()] +
                     [[t, p, w] for t in self.post for p, w in self.post[t].items()],
@@ -102,7 +144,8 @@ class PetriNet:
             net.add_place(p["id"], p.get("label", p["id"]), p.get("kind", "flow"))
         for t in d["transitions"]:
             t = t if isinstance(t, dict) else {"id": t, "label": t}
-            net.add_transition(t["id"], t.get("label", t["id"]), time=t.get("time", 0), prob=t.get("prob", 1))
+            net.add_transition(t["id"], t.get("label", t["id"]), time=t.get("time", 0), prob=t.get("prob", 1),
+                               resets=tuple(t.get("resets", ())))
         for a in d["arcs"]:
             src, dst, w = (a + [1])[:3]
             if src in net.places:
