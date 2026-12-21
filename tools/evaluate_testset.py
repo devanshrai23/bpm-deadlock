@@ -1,7 +1,10 @@
 """Evaluates the tool on the labelled test set made by tools/generate_testset.py.
 
-Writes one row per model to results/testset_results.csv and the summary tables to
-results/testset_summary.md. Run: python tools/evaluate_testset.py  (needs pm4py for the baseline)
+Writes one row per model to results/<set>_results.csv and the summary tables to results/<set>_summary.md.
+
+    python tools/evaluate_testset.py                        # results/testset
+    python tools/evaluate_testset.py results/testset_dev    # development set
+Needs pm4py for the baseline.
 """
 import csv
 import multiprocessing as mp
@@ -65,8 +68,8 @@ def diagnosis_nodes(out):
     return {net.transitions[t].bpmn_id for t in res["dead_transitions"]}
 
 
-def evaluate(row, pool):
-    path = TESTSET / f"{row['model']}.bpmn"
+def evaluate(row, pool, testset):
+    path = testset / f"{row['model']}.bpmn"
     xml = path.read_text(encoding="utf-8")
     t0 = time.perf_counter()
     out = run_pipeline(xml)
@@ -122,8 +125,8 @@ def confusion(rows, predicted_faulty):
     return tp, fp, fn, tn
 
 
-def summary(rows):
-    L = ["# Test-set evaluation", "",
+def summary(rows, testset_name="the test set"):
+    L = [f"# Evaluation of {testset_name}", "",
          f"{len(rows)} models: {sum(r['label'] == 'sound' for r in rows)} sound, "
          f"{sum(r['label'] == 'faulty' for r in rows)} with one injected defect "
          f"({len(rows) and min(int(r['elements']) for r in rows)}-{max(int(r['elements']) for r in rows)} elements). "
@@ -201,19 +204,21 @@ def summary(rows):
 
 
 def main():
-    rows = list(csv.DictReader(open(TESTSET / "labels.csv", encoding="utf-8")))
+    testset = Path(sys.argv[1]) if len(sys.argv) > 1 else TESTSET
+    testset = testset if testset.is_absolute() else ROOT / testset
+    rows = list(csv.DictReader(open(testset / "labels.csv", encoding="utf-8")))
     results = []
     with mp.Pool(1) as pool:
         for k, row in enumerate(rows, 1):
-            results.append(evaluate(row, pool))
+            results.append(evaluate(row, pool, testset))
             if k % 40 == 0:
                 print(f"  {k}/{len(rows)} models evaluated", flush=True)
-    with open(ROOT / "results" / "testset_results.csv", "w", newline="", encoding="utf-8") as fh:
+    with open(testset.parent / f"{testset.name}_results.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(results[0]))
         w.writeheader()
         w.writerows(results)
-    text = summary(results)
-    (ROOT / "results" / "testset_summary.md").write_text(text, encoding="utf-8")
+    text = summary(results, testset.name)
+    (testset.parent / f"{testset.name}_summary.md").write_text(text, encoding="utf-8")
     print(text)
 
 

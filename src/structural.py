@@ -39,14 +39,42 @@ def _split_join_mismatch(model, split_kinds, join_kind, code, severity, title, e
     return issues
 
 
+def _dominators(model):
+    """dom[n] = the nodes every path from a start event to n passes through (n included)."""
+    starts = [n.id for n in model.nodes.values() if n.kind == "start"]
+    seen, stack = set(starts), list(starts)
+    while stack:
+        for f in model.outgoing(stack.pop()):
+            if f.tgt not in seen:
+                seen.add(f.tgt)
+                stack.append(f.tgt)
+    dom = {n: ({n} if n in starts else set(seen)) for n in seen}
+    changed = True
+    while changed:
+        changed = False
+        for n in seen:
+            if n in starts:
+                continue
+            preds = [f.src for f in model.incoming(n) if f.src in seen]
+            new = {n} | set.intersection(*(dom[p] for p in preds)) if preds else {n}
+            if new != dom[n]:
+                dom[n], changed = new, True
+    return dom
+
+
 def _and_join_loops(model):
+    """P2: an AND-join that is the entry of a loop, i.e. one of its incoming flows is a back edge.
+
+    A flow s -> j is a back edge when j dominates s: s can only be reached through j. An AND block
+    that merely lies inside a loop has no such flow, so it is not reported.
+    """
     issues = []
+    dom = _dominators(model)
     for j in model.nodes.values():
         if j.kind != "and" or len(model.incoming(j.id)) < 2:
             continue
-        outs = model.outgoing(j.id)
         for f in model.incoming(j.id):
-            if any(f.id in _forward(model, o.id, {j.id}) for o in outs):
+            if j.id in dom.get(f.src, ()):
                 issues.append({"code": "P2", "severity": "deadlock", "title": "AND-join at a loop entry",
                                "nodes": [j.id],
                                "message": f"'{model.label(j.id)}' waits for the loop-back flow "

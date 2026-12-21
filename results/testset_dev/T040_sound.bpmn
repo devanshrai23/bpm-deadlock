@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_T040_sound" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_T040_sound" name="T040_sound" isExecutable="false">
+    <bpmn:documentation>resources: r1=1, r2=1</bpmn:documentation>
+    <bpmn:startEvent id="n1" name="Start">
+      <bpmn:outgoing>f144</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:endEvent id="n2" name="End">
+      <bpmn:incoming>f154</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="n3" name="XOR-split">
+      <bpmn:incoming>f144</bpmn:incoming>
+      <bpmn:outgoing>f107</bpmn:outgoing>
+      <bpmn:outgoing>f142</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n4" name="XOR-join">
+      <bpmn:incoming>f108</bpmn:incoming>
+      <bpmn:incoming>f143</bpmn:incoming>
+      <bpmn:outgoing>f153</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n5" name="XOR-split">
+      <bpmn:incoming>f107</bpmn:incoming>
+      <bpmn:outgoing>f88</bpmn:outgoing>
+      <bpmn:outgoing>f105</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n6" name="XOR-join">
+      <bpmn:incoming>f89</bpmn:incoming>
+      <bpmn:incoming>f106</bpmn:incoming>
+      <bpmn:outgoing>f108</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n7" name="Task 7">
+      <bpmn:incoming>f88</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n8" name="XOR-split">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n9" name="XOR-join">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f86</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n10" name="Task 10">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n11" name="Task 11">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n12" name="Task 12">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n13" name="Task 13">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n14" name="Task 14">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n15" name="XOR-split">
+      <bpmn:incoming>f86</bpmn:incoming>
+      <bpmn:outgoing>f22</bpmn:outgoing>
+      <bpmn:outgoing>f47</bpmn:outgoing>
+      <bpmn:outgoing>f66</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n16" name="XOR-join">
+      <bpmn:incoming>f23</bpmn:incoming>
+      <bpmn:incoming>f48</bpmn:incoming>
+      <bpmn:incoming>f67</bpmn:incoming>
+      <bpmn:outgoing>f87</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="n17" name="AND-split">
+      <bpmn:incoming>f22</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+      <bpmn:outgoing>f20</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n18" name="AND-join">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:incoming>f21</bpmn:incoming>
+      <bpmn:outgoing>f23</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n19" name="Task 19">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n20" name="XOR-split">
+      <bpmn:incoming>f20</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n21" name="XOR-join">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:incoming>f17</bpmn:incoming>
+      <bpmn:incoming>f19</bpmn:incoming>
+      <bpmn:outgoing>f21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n22" name="Task 22">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n23" name="Task 23">
+      <bpmn:incoming>f16</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n24" name="Task 24">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n25" name="Task 25">
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n26" name="Task 26">
+      <bpmn:incoming>f18</bpmn:incoming>
+      <bpmn:outgoing>f19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n27" name="XOR-split">
+      <bpmn:incoming>f47</bpmn:incoming>
+      <bpmn:outgoing>f26</bpmn:outgoing>
+      <bpmn:outgoing>f34</bpmn:outgoing>
+      <bpmn:outgoing>f38</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n28" name="XOR-join">
+      <bpmn:incoming>f27</bpmn:incoming>
+      <bpmn:incoming>f35</bpmn:incoming>
+      <bpmn:incoming>f39</bpmn:incoming>
+      <bpmn:outgoing>f46</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n29" name="Task 29">
+      <bpmn:incoming>f26</bpmn:incoming>
+      <bpmn:outgoing>f24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n30" name="Task 30">
+      <bpmn:incoming>f24</bpmn:incoming>
+      <bpmn:outgoing>f25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n31" name="Task 31">
+      <bpmn:incoming>f25</bpmn:incoming>
+      <bpmn:outgoing>f27</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n32" name="AND-split">
+      <bpmn:incoming>f34</bpmn:incoming>
+      <bpmn:outgoing>f28</bpmn:outgoing>
+      <bpmn:outgoing>f30</bpmn:outgoing>
+      <bpmn:outgoing>f32</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n33" name="AND-join">
+      <bpmn:incoming>f29</bpmn:incoming>
+      <bpmn:incoming>f31</bpmn:incoming>
+      <bpmn:incoming>f33</bpmn:incoming>
+      <bpmn:outgoing>f35</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n34" name="Task 34">
+      <bpmn:incoming>f28</bpmn:incoming>
+      <bpmn:outgoing>f29</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n35" name="Task 35">
+      <bpmn:incoming>f30</bpmn:incoming>
+      <bpmn:outgoing>f31</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n36" name="Task 36">
+      <bpmn:incoming>f32</bpmn:incoming>
+      <bpmn:outgoing>f33</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n37" name="Task 37">
+      <bpmn:incoming>f38</bpmn:incoming>
+      <bpmn:outgoing>f36</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n38" name="Task 38">
+      <bpmn:incoming>f36</bpmn:incoming>
+      <bpmn:outgoing>f37</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n39" name="Task 39">
+      <bpmn:incoming>f37</bpmn:incoming>
+      <bpmn:outgoing>f39</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n40" name="AND-split">
+      <bpmn:incoming>f46</bpmn:incoming>
+      <bpmn:outgoing>f41</bpmn:outgoing>
+      <bpmn:outgoing>f44</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n41" name="AND-join">
+      <bpmn:incoming>f42</bpmn:incoming>
+      <bpmn:incoming>f45</bpmn:incoming>
+      <bpmn:outgoing>f48</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n42" name="Task 42">
+      <bpmn:incoming>f41</bpmn:incoming>
+      <bpmn:outgoing>f40</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n43" name="Task 43">
+      <bpmn:incoming>f40</bpmn:incoming>
+      <bpmn:outgoing>f42</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n44" name="Task 44">
+      <bpmn:incoming>f44</bpmn:incoming>
+      <bpmn:outgoing>f43</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n45" name="Task 45">
+      <bpmn:incoming>f43</bpmn:incoming>
+      <bpmn:outgoing>f45</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n46" name="XOR-split">
+      <bpmn:incoming>f66</bpmn:incoming>
+      <bpmn:outgoing>f49</bpmn:outgoing>
+      <bpmn:outgoing>f53</bpmn:outgoing>
+      <bpmn:outgoing>f57</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n47" name="XOR-join">
+      <bpmn:incoming>f50</bpmn:incoming>
+      <bpmn:incoming>f54</bpmn:incoming>
+      <bpmn:incoming>f58</bpmn:incoming>
+      <bpmn:outgoing>f63</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n48" name="Task 48">
+      <bpmn:incoming>f49</bpmn:incoming>
+      <bpmn:outgoing>f50</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n49" name="Task 49">
+      <bpmn:incoming>f53</bpmn:incoming>
+      <bpmn:outgoing>f51</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n50" name="Task 50">
+      <bpmn:incoming>f51</bpmn:incoming>
+      <bpmn:outgoing>f52</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n51" name="Task 51">
+      <bpmn:incoming>f52</bpmn:incoming>
+      <bpmn:outgoing>f54</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n52" name="Task 52">
+      <bpmn:incoming>f57</bpmn:incoming>
+      <bpmn:outgoing>f55</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n53" name="Task 53">
+      <bpmn:incoming>f55</bpmn:incoming>
+      <bpmn:outgoing>f56</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n54" name="Task 54">
+      <bpmn:incoming>f56</bpmn:incoming>
+      <bpmn:outgoing>f58</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n55" name="Task 55">
+      <bpmn:incoming>f63</bpmn:incoming>
+      <bpmn:outgoing>f64</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n56" name="Task 56">
+      <bpmn:incoming>f64</bpmn:incoming>
+      <bpmn:outgoing>f65</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n57" name="Task 57">
+      <bpmn:incoming>f65</bpmn:incoming>
+      <bpmn:outgoing>f61</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n58" name="Task 58">
+      <bpmn:incoming>f61</bpmn:incoming>
+      <bpmn:outgoing>f59</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n59" name="Task 59">
+      <bpmn:incoming>f59</bpmn:incoming>
+      <bpmn:outgoing>f60</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n60" name="Task 60">
+      <bpmn:incoming>f60</bpmn:incoming>
+      <bpmn:outgoing>f62</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n61" name="Task 61">
+      <bpmn:incoming>f62</bpmn:incoming>
+      <bpmn:outgoing>f67</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n62" name="XOR-split">
+      <bpmn:incoming>f87</bpmn:incoming>
+      <bpmn:outgoing>f73</bpmn:outgoing>
+      <bpmn:outgoing>f75</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n63" name="XOR-join">
+      <bpmn:incoming>f74</bpmn:incoming>
+      <bpmn:incoming>f76</bpmn:incoming>
+      <bpmn:outgoing>f84</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n64" name="Task 64">
+      <bpmn:incoming>f73</bpmn:incoming>
+      <bpmn:outgoing>f72</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n65" name="AND-split">
+      <bpmn:incoming>f72</bpmn:incoming>
+      <bpmn:outgoing>f68</bpmn:outgoing>
+      <bpmn:outgoing>f70</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n66" name="AND-join">
+      <bpmn:incoming>f69</bpmn:incoming>
+      <bpmn:incoming>f71</bpmn:incoming>
+      <bpmn:outgoing>f74</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n67" name="Task 67">
+      <bpmn:incoming>f68</bpmn:incoming>
+      <bpmn:outgoing>f69</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n68" name="Task 68">
+      <bpmn:incoming>f70</bpmn:incoming>
+      <bpmn:outgoing>f71</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n69" name="Task 69">
+      <bpmn:incoming>f75</bpmn:incoming>
+      <bpmn:outgoing>f76</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n70" name="Task 70">
+      <bpmn:incoming>f84</bpmn:incoming>
+      <bpmn:outgoing>f85</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n71" name="AND-split">
+      <bpmn:incoming>f85</bpmn:incoming>
+      <bpmn:outgoing>f77</bpmn:outgoing>
+      <bpmn:outgoing>f82</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n72" name="AND-join">
+      <bpmn:incoming>f78</bpmn:incoming>
+      <bpmn:incoming>f83</bpmn:incoming>
+      <bpmn:outgoing>f89</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n73" name="Task 73">
+      <bpmn:incoming>f77</bpmn:incoming>
+      <bpmn:outgoing>f78</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n74" name="Task 74">
+      <bpmn:incoming>f82</bpmn:incoming>
+      <bpmn:outgoing>f79</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n75" name="Task 75">
+      <bpmn:incoming>f79</bpmn:incoming>
+      <bpmn:outgoing>f80</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n76" name="Task 76">
+      <bpmn:incoming>f80</bpmn:incoming>
+      <bpmn:outgoing>f81</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n77" name="Task 77">
+      <bpmn:incoming>f81</bpmn:incoming>
+      <bpmn:outgoing>f83</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n78" name="AND-split">
+      <bpmn:incoming>f105</bpmn:incoming>
+      <bpmn:outgoing>f90</bpmn:outgoing>
+      <bpmn:outgoing>f103</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n79" name="AND-join">
+      <bpmn:incoming>f91</bpmn:incoming>
+      <bpmn:incoming>f104</bpmn:incoming>
+      <bpmn:outgoing>f106</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n80" name="Task 80">
+      <bpmn:incoming>f90</bpmn:incoming>
+      <bpmn:outgoing>f91</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n81" name="Task 81">
+      <bpmn:incoming>f103</bpmn:incoming>
+      <bpmn:outgoing>f92</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n82" name="Task 82">
+      <bpmn:incoming>f92</bpmn:incoming>
+      <bpmn:outgoing>f102</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n83" name="XOR-split">
+      <bpmn:incoming>f102</bpmn:incoming>
+      <bpmn:outgoing>f93</bpmn:outgoing>
+      <bpmn:outgoing>f97</bpmn:outgoing>
+      <bpmn:outgoing>f100</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n84" name="XOR-join">
+      <bpmn:incoming>f94</bpmn:incoming>
+      <bpmn:incoming>f98</bpmn:incoming>
+      <bpmn:incoming>f101</bpmn:incoming>
+      <bpmn:outgoing>f104</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n85" name="Task 85">
+      <bpmn:incoming>f93</bpmn:incoming>
+      <bpmn:outgoing>f94</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n86" name="Task 86">
+      <bpmn:incoming>f97</bpmn:incoming>
+      <bpmn:outgoing>f95</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n87" name="Task 87">
+      <bpmn:incoming>f95</bpmn:incoming>
+      <bpmn:outgoing>f96</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n88" name="Task 88">
+      <bpmn:incoming>f96</bpmn:incoming>
+      <bpmn:outgoing>f98</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n89" name="Task 89">
+      <bpmn:incoming>f100</bpmn:incoming>
+      <bpmn:outgoing>f99</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n90" name="Task 90">
+      <bpmn:incoming>f99</bpmn:incoming>
+      <bpmn:outgoing>f101</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n91" name="Loop entry">
+      <bpmn:incoming>f141</bpmn:incoming>
+      <bpmn:incoming>f142</bpmn:incoming>
+      <bpmn:outgoing>f139</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n92" name="Repeat?">
+      <bpmn:incoming>f140</bpmn:incoming>
+      <bpmn:outgoing>f141</bpmn:outgoing>
+      <bpmn:outgoing>f143</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n93" name="Loop entry">
+      <bpmn:incoming>f138</bpmn:incoming>
+      <bpmn:incoming>f139</bpmn:incoming>
+      <bpmn:outgoing>f136</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n94" name="Repeat?">
+      <bpmn:incoming>f137</bpmn:incoming>
+      <bpmn:outgoing>f138</bpmn:outgoing>
+      <bpmn:outgoing>f140</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n95" name="XOR-split">
+      <bpmn:incoming>f136</bpmn:incoming>
+      <bpmn:outgoing>f121</bpmn:outgoing>
+      <bpmn:outgoing>f132</bpmn:outgoing>
+      <bpmn:outgoing>f134</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n96" name="XOR-join">
+      <bpmn:incoming>f122</bpmn:incoming>
+      <bpmn:incoming>f133</bpmn:incoming>
+      <bpmn:incoming>f135</bpmn:incoming>
+      <bpmn:outgoing>f137</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n97" name="Task 97">
+      <bpmn:incoming>f121</bpmn:incoming>
+      <bpmn:outgoing>f119</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n98" name="XOR-split">
+      <bpmn:incoming>f119</bpmn:incoming>
+      <bpmn:outgoing>f111</bpmn:outgoing>
+      <bpmn:outgoing>f113</bpmn:outgoing>
+      <bpmn:outgoing>f115</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n99" name="XOR-join">
+      <bpmn:incoming>f112</bpmn:incoming>
+      <bpmn:incoming>f114</bpmn:incoming>
+      <bpmn:incoming>f116</bpmn:incoming>
+      <bpmn:outgoing>f120</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n100" name="Task 100">
+      <bpmn:incoming>f111</bpmn:incoming>
+      <bpmn:outgoing>f109</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n101" name="Task 101">
+      <bpmn:incoming>f109</bpmn:incoming>
+      <bpmn:outgoing>f110</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n102" name="Task 102">
+      <bpmn:incoming>f110</bpmn:incoming>
+      <bpmn:outgoing>f112</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n103" name="Task 103">
+      <bpmn:incoming>f113</bpmn:incoming>
+      <bpmn:outgoing>f114</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n104" name="Task 104">
+      <bpmn:incoming>f115</bpmn:incoming>
+      <bpmn:outgoing>f116</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n105" name="Task 105">
+      <bpmn:incoming>f120</bpmn:incoming>
+      <bpmn:outgoing>f117</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n106" name="Task 106">
+      <bpmn:incoming>f117</bpmn:incoming>
+      <bpmn:outgoing>f118</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n107" name="Task 107">
+      <bpmn:incoming>f118</bpmn:incoming>
+      <bpmn:outgoing>f122</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="n108" name="Loop entry">
+      <bpmn:incoming>f131</bpmn:incoming>
+      <bpmn:incoming>f132</bpmn:incoming>
+      <bpmn:outgoing>f129</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n109" name="Repeat?">
+      <bpmn:incoming>f130</bpmn:incoming>
+      <bpmn:outgoing>f131</bpmn:outgoing>
+      <bpmn:outgoing>f133</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n110" name="Loop entry">
+      <bpmn:incoming>f128</bpmn:incoming>
+      <bpmn:incoming>f129</bpmn:incoming>
+      <bpmn:outgoing>f126</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n111" name="Repeat?">
+      <bpmn:incoming>f127</bpmn:incoming>
+      <bpmn:outgoing>f128</bpmn:outgoing>
+      <bpmn:outgoing>f130</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n112" name="Loop entry">
+      <bpmn:incoming>f125</bpmn:incoming>
+      <bpmn:incoming>f126</bpmn:incoming>
+      <bpmn:outgoing>f123</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="n113" name="Repeat?">
+      <bpmn:incoming>f124</bpmn:incoming>
+      <bpmn:outgoing>f125</bpmn:outgoing>
+      <bpmn:outgoing>f127</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="n114" name="Task 114">
+      <bpmn:incoming>f123</bpmn:incoming>
+      <bpmn:outgoing>f124</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n115" name="Task 115">
+      <bpmn:incoming>f134</bpmn:incoming>
+      <bpmn:outgoing>f135</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="n116" name="AND-split">
+      <bpmn:incoming>f153</bpmn:incoming>
+      <bpmn:outgoing>f145</bpmn:outgoing>
+      <bpmn:outgoing>f149</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="n117" name="AND-join">
+      <bpmn:incoming>f148</bpmn:incoming>
+      <bpmn:incoming>f152</bpmn:incoming>
+      <bpmn:outgoing>f154</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="n118" name="Take r1 (branch 1)">
+      <bpmn:documentation>acquire: r1</bpmn:documentation>
+      <bpmn:incoming>f145</bpmn:incoming>
+      <bpmn:outgoing>f146</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n119" name="Take r2 (branch 1)">
+      <bpmn:documentation>acquire: r2</bpmn:documentation>
+      <bpmn:incoming>f146</bpmn:incoming>
+      <bpmn:outgoing>f147</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n120" name="Work and release (branch 1)">
+      <bpmn:documentation>release: r1, r2</bpmn:documentation>
+      <bpmn:incoming>f147</bpmn:incoming>
+      <bpmn:outgoing>f148</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n121" name="Take r1 (branch 2)">
+      <bpmn:documentation>acquire: r1</bpmn:documentation>
+      <bpmn:incoming>f149</bpmn:incoming>
+      <bpmn:outgoing>f150</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n122" name="Take r2 (branch 2)">
+      <bpmn:documentation>acquire: r2</bpmn:documentation>
+      <bpmn:incoming>f150</bpmn:incoming>
+      <bpmn:outgoing>f151</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="n123" name="Work and release (branch 2)">
+      <bpmn:documentation>release: r1, r2</bpmn:documentation>
+      <bpmn:incoming>f151</bpmn:incoming>
+      <bpmn:outgoing>f152</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="f1" sourceRef="n8" targetRef="n10" />
+    <bpmn:sequenceFlow id="f2" sourceRef="n10" targetRef="n9" />
+    <bpmn:sequenceFlow id="f3" sourceRef="n11" targetRef="n12" />
+    <bpmn:sequenceFlow id="f4" sourceRef="n12" targetRef="n13" />
+    <bpmn:sequenceFlow id="f5" sourceRef="n8" targetRef="n11" />
+    <bpmn:sequenceFlow id="f6" sourceRef="n13" targetRef="n9" />
+    <bpmn:sequenceFlow id="f7" sourceRef="n8" targetRef="n14" />
+    <bpmn:sequenceFlow id="f8" sourceRef="n14" targetRef="n9" />
+    <bpmn:sequenceFlow id="f9" sourceRef="n7" targetRef="n8" />
+    <bpmn:sequenceFlow id="f10" sourceRef="n17" targetRef="n19" />
+    <bpmn:sequenceFlow id="f11" sourceRef="n19" targetRef="n18" />
+    <bpmn:sequenceFlow id="f12" sourceRef="n20" targetRef="n22" />
+    <bpmn:sequenceFlow id="f13" sourceRef="n22" targetRef="n21" />
+    <bpmn:sequenceFlow id="f14" sourceRef="n23" targetRef="n24" />
+    <bpmn:sequenceFlow id="f15" sourceRef="n24" targetRef="n25" />
+    <bpmn:sequenceFlow id="f16" sourceRef="n20" targetRef="n23" />
+    <bpmn:sequenceFlow id="f17" sourceRef="n25" targetRef="n21" />
+    <bpmn:sequenceFlow id="f18" sourceRef="n20" targetRef="n26" />
+    <bpmn:sequenceFlow id="f19" sourceRef="n26" targetRef="n21" />
+    <bpmn:sequenceFlow id="f20" sourceRef="n17" targetRef="n20" />
+    <bpmn:sequenceFlow id="f21" sourceRef="n21" targetRef="n18" />
+    <bpmn:sequenceFlow id="f22" sourceRef="n15" targetRef="n17" />
+    <bpmn:sequenceFlow id="f23" sourceRef="n18" targetRef="n16" />
+    <bpmn:sequenceFlow id="f24" sourceRef="n29" targetRef="n30" />
+    <bpmn:sequenceFlow id="f25" sourceRef="n30" targetRef="n31" />
+    <bpmn:sequenceFlow id="f26" sourceRef="n27" targetRef="n29" />
+    <bpmn:sequenceFlow id="f27" sourceRef="n31" targetRef="n28" />
+    <bpmn:sequenceFlow id="f28" sourceRef="n32" targetRef="n34" />
+    <bpmn:sequenceFlow id="f29" sourceRef="n34" targetRef="n33" />
+    <bpmn:sequenceFlow id="f30" sourceRef="n32" targetRef="n35" />
+    <bpmn:sequenceFlow id="f31" sourceRef="n35" targetRef="n33" />
+    <bpmn:sequenceFlow id="f32" sourceRef="n32" targetRef="n36" />
+    <bpmn:sequenceFlow id="f33" sourceRef="n36" targetRef="n33" />
+    <bpmn:sequenceFlow id="f34" sourceRef="n27" targetRef="n32" />
+    <bpmn:sequenceFlow id="f35" sourceRef="n33" targetRef="n28" />
+    <bpmn:sequenceFlow id="f36" sourceRef="n37" targetRef="n38" />
+    <bpmn:sequenceFlow id="f37" sourceRef="n38" targetRef="n39" />
+    <bpmn:sequenceFlow id="f38" sourceRef="n27" targetRef="n37" />
+    <bpmn:sequenceFlow id="f39" sourceRef="n39" targetRef="n28" />
+    <bpmn:sequenceFlow id="f40" sourceRef="n42" targetRef="n43" />
+    <bpmn:sequenceFlow id="f41" sourceRef="n40" targetRef="n42" />
+    <bpmn:sequenceFlow id="f42" sourceRef="n43" targetRef="n41" />
+    <bpmn:sequenceFlow id="f43" sourceRef="n44" targetRef="n45" />
+    <bpmn:sequenceFlow id="f44" sourceRef="n40" targetRef="n44" />
+    <bpmn:sequenceFlow id="f45" sourceRef="n45" targetRef="n41" />
+    <bpmn:sequenceFlow id="f46" sourceRef="n28" targetRef="n40" />
+    <bpmn:sequenceFlow id="f47" sourceRef="n15" targetRef="n27" />
+    <bpmn:sequenceFlow id="f48" sourceRef="n41" targetRef="n16" />
+    <bpmn:sequenceFlow id="f49" sourceRef="n46" targetRef="n48" />
+    <bpmn:sequenceFlow id="f50" sourceRef="n48" targetRef="n47" />
+    <bpmn:sequenceFlow id="f51" sourceRef="n49" targetRef="n50" />
+    <bpmn:sequenceFlow id="f52" sourceRef="n50" targetRef="n51" />
+    <bpmn:sequenceFlow id="f53" sourceRef="n46" targetRef="n49" />
+    <bpmn:sequenceFlow id="f54" sourceRef="n51" targetRef="n47" />
+    <bpmn:sequenceFlow id="f55" sourceRef="n52" targetRef="n53" />
+    <bpmn:sequenceFlow id="f56" sourceRef="n53" targetRef="n54" />
+    <bpmn:sequenceFlow id="f57" sourceRef="n46" targetRef="n52" />
+    <bpmn:sequenceFlow id="f58" sourceRef="n54" targetRef="n47" />
+    <bpmn:sequenceFlow id="f59" sourceRef="n58" targetRef="n59" />
+    <bpmn:sequenceFlow id="f60" sourceRef="n59" targetRef="n60" />
+    <bpmn:sequenceFlow id="f61" sourceRef="n57" targetRef="n58" />
+    <bpmn:sequenceFlow id="f62" sourceRef="n60" targetRef="n61" />
+    <bpmn:sequenceFlow id="f63" sourceRef="n47" targetRef="n55" />
+    <bpmn:sequenceFlow id="f64" sourceRef="n55" targetRef="n56" />
+    <bpmn:sequenceFlow id="f65" sourceRef="n56" targetRef="n57" />
+    <bpmn:sequenceFlow id="f66" sourceRef="n15" targetRef="n46" />
+    <bpmn:sequenceFlow id="f67" sourceRef="n61" targetRef="n16" />
+    <bpmn:sequenceFlow id="f68" sourceRef="n65" targetRef="n67" />
+    <bpmn:sequenceFlow id="f69" sourceRef="n67" targetRef="n66" />
+    <bpmn:sequenceFlow id="f70" sourceRef="n65" targetRef="n68" />
+    <bpmn:sequenceFlow id="f71" sourceRef="n68" targetRef="n66" />
+    <bpmn:sequenceFlow id="f72" sourceRef="n64" targetRef="n65" />
+    <bpmn:sequenceFlow id="f73" sourceRef="n62" targetRef="n64" />
+    <bpmn:sequenceFlow id="f74" sourceRef="n66" targetRef="n63" />
+    <bpmn:sequenceFlow id="f75" sourceRef="n62" targetRef="n69" />
+    <bpmn:sequenceFlow id="f76" sourceRef="n69" targetRef="n63" />
+    <bpmn:sequenceFlow id="f77" sourceRef="n71" targetRef="n73" />
+    <bpmn:sequenceFlow id="f78" sourceRef="n73" targetRef="n72" />
+    <bpmn:sequenceFlow id="f79" sourceRef="n74" targetRef="n75" />
+    <bpmn:sequenceFlow id="f80" sourceRef="n75" targetRef="n76" />
+    <bpmn:sequenceFlow id="f81" sourceRef="n76" targetRef="n77" />
+    <bpmn:sequenceFlow id="f82" sourceRef="n71" targetRef="n74" />
+    <bpmn:sequenceFlow id="f83" sourceRef="n77" targetRef="n72" />
+    <bpmn:sequenceFlow id="f84" sourceRef="n63" targetRef="n70" />
+    <bpmn:sequenceFlow id="f85" sourceRef="n70" targetRef="n71" />
+    <bpmn:sequenceFlow id="f86" sourceRef="n9" targetRef="n15" />
+    <bpmn:sequenceFlow id="f87" sourceRef="n16" targetRef="n62" />
+    <bpmn:sequenceFlow id="f88" sourceRef="n5" targetRef="n7" />
+    <bpmn:sequenceFlow id="f89" sourceRef="n72" targetRef="n6" />
+    <bpmn:sequenceFlow id="f90" sourceRef="n78" targetRef="n80" />
+    <bpmn:sequenceFlow id="f91" sourceRef="n80" targetRef="n79" />
+    <bpmn:sequenceFlow id="f92" sourceRef="n81" targetRef="n82" />
+    <bpmn:sequenceFlow id="f93" sourceRef="n83" targetRef="n85" />
+    <bpmn:sequenceFlow id="f94" sourceRef="n85" targetRef="n84" />
+    <bpmn:sequenceFlow id="f95" sourceRef="n86" targetRef="n87" />
+    <bpmn:sequenceFlow id="f96" sourceRef="n87" targetRef="n88" />
+    <bpmn:sequenceFlow id="f97" sourceRef="n83" targetRef="n86" />
+    <bpmn:sequenceFlow id="f98" sourceRef="n88" targetRef="n84" />
+    <bpmn:sequenceFlow id="f99" sourceRef="n89" targetRef="n90" />
+    <bpmn:sequenceFlow id="f100" sourceRef="n83" targetRef="n89" />
+    <bpmn:sequenceFlow id="f101" sourceRef="n90" targetRef="n84" />
+    <bpmn:sequenceFlow id="f102" sourceRef="n82" targetRef="n83" />
+    <bpmn:sequenceFlow id="f103" sourceRef="n78" targetRef="n81" />
+    <bpmn:sequenceFlow id="f104" sourceRef="n84" targetRef="n79" />
+    <bpmn:sequenceFlow id="f105" sourceRef="n5" targetRef="n78" />
+    <bpmn:sequenceFlow id="f106" sourceRef="n79" targetRef="n6" />
+    <bpmn:sequenceFlow id="f107" sourceRef="n3" targetRef="n5" />
+    <bpmn:sequenceFlow id="f108" sourceRef="n6" targetRef="n4" />
+    <bpmn:sequenceFlow id="f109" sourceRef="n100" targetRef="n101" />
+    <bpmn:sequenceFlow id="f110" sourceRef="n101" targetRef="n102" />
+    <bpmn:sequenceFlow id="f111" sourceRef="n98" targetRef="n100" />
+    <bpmn:sequenceFlow id="f112" sourceRef="n102" targetRef="n99" />
+    <bpmn:sequenceFlow id="f113" sourceRef="n98" targetRef="n103" />
+    <bpmn:sequenceFlow id="f114" sourceRef="n103" targetRef="n99" />
+    <bpmn:sequenceFlow id="f115" sourceRef="n98" targetRef="n104" />
+    <bpmn:sequenceFlow id="f116" sourceRef="n104" targetRef="n99" />
+    <bpmn:sequenceFlow id="f117" sourceRef="n105" targetRef="n106" />
+    <bpmn:sequenceFlow id="f118" sourceRef="n106" targetRef="n107" />
+    <bpmn:sequenceFlow id="f119" sourceRef="n97" targetRef="n98" />
+    <bpmn:sequenceFlow id="f120" sourceRef="n99" targetRef="n105" />
+    <bpmn:sequenceFlow id="f121" sourceRef="n95" targetRef="n97" />
+    <bpmn:sequenceFlow id="f122" sourceRef="n107" targetRef="n96" />
+    <bpmn:sequenceFlow id="f123" sourceRef="n112" targetRef="n114" />
+    <bpmn:sequenceFlow id="f124" sourceRef="n114" targetRef="n113" />
+    <bpmn:sequenceFlow id="f125" sourceRef="n113" targetRef="n112" />
+    <bpmn:sequenceFlow id="f126" sourceRef="n110" targetRef="n112" />
+    <bpmn:sequenceFlow id="f127" sourceRef="n113" targetRef="n111" />
+    <bpmn:sequenceFlow id="f128" sourceRef="n111" targetRef="n110" />
+    <bpmn:sequenceFlow id="f129" sourceRef="n108" targetRef="n110" />
+    <bpmn:sequenceFlow id="f130" sourceRef="n111" targetRef="n109" />
+    <bpmn:sequenceFlow id="f131" sourceRef="n109" targetRef="n108" />
+    <bpmn:sequenceFlow id="f132" sourceRef="n95" targetRef="n108" />
+    <bpmn:sequenceFlow id="f133" sourceRef="n109" targetRef="n96" />
+    <bpmn:sequenceFlow id="f134" sourceRef="n95" targetRef="n115" />
+    <bpmn:sequenceFlow id="f135" sourceRef="n115" targetRef="n96" />
+    <bpmn:sequenceFlow id="f136" sourceRef="n93" targetRef="n95" />
+    <bpmn:sequenceFlow id="f137" sourceRef="n96" targetRef="n94" />
+    <bpmn:sequenceFlow id="f138" sourceRef="n94" targetRef="n93" />
+    <bpmn:sequenceFlow id="f139" sourceRef="n91" targetRef="n93" />
+    <bpmn:sequenceFlow id="f140" sourceRef="n94" targetRef="n92" />
+    <bpmn:sequenceFlow id="f141" sourceRef="n92" targetRef="n91" />
+    <bpmn:sequenceFlow id="f142" sourceRef="n3" targetRef="n91" />
+    <bpmn:sequenceFlow id="f143" sourceRef="n92" targetRef="n4" />
+    <bpmn:sequenceFlow id="f144" sourceRef="n1" targetRef="n3" />
+    <bpmn:sequenceFlow id="f145" sourceRef="n116" targetRef="n118" />
+    <bpmn:sequenceFlow id="f146" sourceRef="n118" targetRef="n119" />
+    <bpmn:sequenceFlow id="f147" sourceRef="n119" targetRef="n120" />
+    <bpmn:sequenceFlow id="f148" sourceRef="n120" targetRef="n117" />
+    <bpmn:sequenceFlow id="f149" sourceRef="n116" targetRef="n121" />
+    <bpmn:sequenceFlow id="f150" sourceRef="n121" targetRef="n122" />
+    <bpmn:sequenceFlow id="f151" sourceRef="n122" targetRef="n123" />
+    <bpmn:sequenceFlow id="f152" sourceRef="n123" targetRef="n117" />
+    <bpmn:sequenceFlow id="f153" sourceRef="n4" targetRef="n116" />
+    <bpmn:sequenceFlow id="f154" sourceRef="n117" targetRef="n2" />
+  </bpmn:process>
+</bpmn:definitions>

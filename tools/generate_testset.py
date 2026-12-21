@@ -2,8 +2,12 @@
 
 Sound models are built from nested blocks (sequence, XOR block, AND block, loop), so they are sound by
 construction. Each faulty model gets exactly one defect from one of the classes P1-P6, and records the
-BPMN elements the defect was injected into. Run: python tools/generate_testset.py
+BPMN elements the defect was injected into.
+
+    python tools/generate_testset.py                                   # test set: seed 2027, results/testset
+    python tools/generate_testset.py --seed 2026 --out results/testset_dev   # development set
 """
+import argparse
 import csv
 import random
 import sys
@@ -12,7 +16,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results" / "testset"
-SEED = 2026
+SEED = 2027                # the development set used seed 2026
 PER_DEFECT = 20            # faulty models per defect class
 SOUND = 120                # sound models (balanced against the 6 x 20 faulty ones)
 SIZE_RANGE = (20, 150)     # target number of BPMN elements
@@ -195,7 +199,12 @@ def generate(out=OUT, seed=SEED, sound=SOUND, per_defect=PER_DEFECT):
 
 
 if __name__ == "__main__":
-    rows = generate()
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
+    out = args.out if args.out.is_absolute() else ROOT / args.out
+    rows = generate(out=out, seed=args.seed)
     sizes = [r["elements"] for r in rows]
-    print(f"{len(rows)} models written to {OUT} ({min(sizes)}-{max(sizes)} elements)")
+    print(f"{len(rows)} models written to {out} ({min(sizes)}-{max(sizes)} elements, seed {args.seed})")
     sys.exit(0)

@@ -211,3 +211,21 @@ def test_generated_testset_labels(tmp_path):
     for row in rows:
         verdict = analyse(bpmn_to_petri(parse_bpmn((tmp_path / f"{row['model']}.bpmn").read_text())))["verdict"]
         assert (verdict == "sound") == (row["label"] == "sound"), row["model"]
+
+
+def test_and_block_inside_loop_is_not_p2():
+    """Only an AND-join at a loop's entry is P2; an AND block that merely lies inside a loop is fine."""
+    xml = _bpmn('<startEvent id="s"/><exclusiveGateway id="entry"/><parallelGateway id="sp"/>'
+                '<parallelGateway id="jn"/><exclusiveGateway id="again"/><endEvent id="e"/>'
+                + _task("A") + _task("B"),
+                [("s", "entry"), ("entry", "sp"), ("sp", "A"), ("sp", "B"), ("A", "jn"), ("B", "jn"),
+                 ("jn", "again"), ("again", "entry"), ("again", "e")])
+    out = run_pipeline(xml)
+    assert out["result"]["sound"] and out["issues"] == []
+
+
+def test_improper_completion_points_at_the_merge():
+    """D3: the diagnosis names the XOR-merge that lets both parallel branches through."""
+    out = run_pipeline((MODELS / "D3_leave_request.bpmn").read_text())
+    named = {out["model"].label(n) for c in out["causes"] for n in c["bpmn_nodes"]}
+    assert "XOR-merge" in named

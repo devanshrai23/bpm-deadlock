@@ -1,8 +1,27 @@
 from .reachability import marking_text
 
-def explain(net, dead):
+def unsafe_origins(net, unsafe_flows):
+    """Transitions that put a second token on a flow although none of their own inputs ever holds two:
+    where a missing synchronisation starts (e.g. an XOR-join merging parallel branches)."""
+    unsafe = set(unsafe_flows)
+    found = []
+    seen = set()
+    for p in sorted(unsafe):
+        for t in net.preset_of_place(p):
+            key = (p, net.transitions[t].bpmn_id)       # one line per BPMN element, not per transition
+            if not any(q in unsafe for q in net.pre[t]) and key not in seen:
+                seen.add(key)
+                found.append((p, t))
+    return found
+
+
+def explain(net, dead, unsafe_flows=()):
     m = dead["marking"]
     waiting = []
+    for p, t in unsafe_origins(net, unsafe_flows):
+        waiting.append({"place": p, "transition": t, "missing": [],
+                        "text": f"'{net.transitions[t].label}' can put a second token on '{net.places[p].label}', "
+                                "so the steps after it can run twice (missing synchronisation)."})
     for p, n in m.items():
         if not n or net.places[p].kind in ("resource", "sink"):
             continue

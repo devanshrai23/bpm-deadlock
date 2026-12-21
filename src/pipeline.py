@@ -13,7 +13,7 @@ def run_pipeline(xml_text):
     mapping_errors = check_mapping(model, net)         # step 2 check (Zhang et al., Alg. 1)
     issues = check(model)                              # step 3a
     result = analyse(net)                              # step 3b
-    causes = [explain(net, d) for d in result["dead_markings"][:10]]   # step 4
+    causes = [explain(net, d, result["unsafe_flows"]) for d in result["dead_markings"][:10]]   # step 4
     psiphons = problem_siphons(net, result["dead_markings"])
     empty_siphons = [S for S in minimal_siphons(net) if tokens_in(net.m0, S) == 0
                      and any(net.postset_of_place(p) for p in S)]
