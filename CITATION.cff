@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or its evaluation data, please cite it as below."
+title: "BPMN Deadlock Analyzer: detection and prevention of deadlocks in BPMN models using Petri nets"
+type: software
+authors:
+  - given-names: Devansh
+    family-names: Rai
+    affiliation: Indian Institute of Information Technology Allahabad
+  - given-names: Geethika
+    family-names: Gorakala
+    affiliation: Indian Institute of Information Technology Allahabad
+  - given-names: Abhilasha
+    family-names: Sharma
+    affiliation: Indian Institute of Information Technology Allahabad
+repository-code: "https://github.com/devanshrai23/bpm-deadlock"
+url: "https://bpm-deadlock.streamlit.app/"
+keywords:
+  - BPMN
+  - Petri nets
+  - deadlock
+  - soundness
+  - siphon
+  - deadlock prevention
+abstract: >-
+  Maps BPMN 2.0 models, including collaborations with message flows and shared resources, to Petri nets;
+  finds every deadlock with its trace and the BPMN elements involved; repairs gateway errors in the BPMN
+  file and prevents circular waits with siphon-based control places; re-analyses every repair.
