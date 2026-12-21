@@ -1,0 +1,241 @@
+model,label,defect,injected_into,elements,resources,places,transitions,states,verdict,deadlocks,improper,dead_transitions,patterns,struct_localized,diag_localized,shown_elements,auto_fix,sound_after_fix,good_kept,unit_weights,time_mean_ms,time_sd_ms,pipeline_ms,peak_kb,ours_control_flow,pm4py,pm4py_ms
+T001_sound,sound,-,,46,yes,60,62,102,sound,0,0,0,P2,,,1,no,,,,3.145,0.116,241.9,61.2,sound,True,101.7
+T002_sound,sound,-,,24,no,32,34,34,sound,0,0,0,-,,,0,no,,,,0.683,0.154,8.9,18.8,sound,True,21.9
+T003_sound,sound,-,,72,no,92,102,135,sound,0,0,0,-,,,0,no,,,,5.208,0.224,170.6,80.5,sound,True,138.7
+T004_sound,sound,-,,124,no,149,168,151,sound,0,0,0,P2,,,2,no,,,,8.643,0.233,914.4,86.0,sound,True,286.1
+T005_sound,sound,-,,86,yes,108,118,117,sound,0,0,0,-,,,0,no,,,,5.099,0.105,193.3,73.3,sound,True,129.4
+T006_sound,sound,-,,86,no,99,106,218,sound,0,0,0,-,,,0,no,,,,15.286,0.271,327.6,125.1,sound,True,262.4
+T007_sound,sound,-,,90,yes,112,116,324,sound,0,0,0,P2,,,4,no,,,,17.04,2.319,1945.3,195.6,sound,True,386.3
+T008_sound,sound,-,,28,yes,35,32,81,sound,0,0,0,-,,,0,no,,,,2.57,0.137,19.4,45.9,sound,True,60.4
+T009_sound,sound,-,,115,no,132,137,252,sound,0,0,0,P2,,,1,no,,,,12.128,0.251,1426.5,137.8,sound,True,918.5
+T010_sound,sound,-,,50,yes,64,60,97,sound,0,0,0,P2,,,2,no,,,,2.724,0.131,248.7,59.0,sound,True,108.0
+T011_sound,sound,-,,109,yes,133,141,154,sound,0,0,0,-,,,0,no,,,,7.99,0.187,437.7,87.0,sound,True,319.3
+T012_sound,sound,-,,47,no,59,65,98,sound,0,0,0,-,,,0,no,,,,2.595,0.058,38.5,59.3,sound,True,47.5
+T013_sound,sound,-,,85,yes,107,115,130,sound,0,0,0,P2,,,2,no,,,,10.755,0.224,983.2,78.4,sound,True,167.8
+T014_sound,sound,-,,118,no,140,148,147,sound,0,0,0,-,,,0,no,,,,14.728,0.296,837.3,84.4,sound,True,1015.2
+T015_sound,sound,-,,43,no,54,61,56,sound,0,0,0,-,,,0,no,,,,1.39,0.063,83.4,29.9,sound,True,22.7
+T016_sound,sound,-,,129,no,161,183,171,sound,0,0,0,P2,,,1,no,,,,11.056,0.905,1844.7,102.3,sound,True,797.6
+T017_sound,sound,-,,47,no,61,67,89,sound,0,0,0,P2,,,1,no,,,,4.968,0.037,82.3,55.9,sound,True,57.5
+T018_sound,sound,-,,94,yes,117,124,127,sound,0,0,0,P2,,,2,no,,,,5.788,0.101,903.9,77.0,sound,True,240.5
+T019_sound,sound,-,,106,no,128,142,157,sound,0,0,0,P2,,,1,no,,,,15.958,0.402,660.3,88.3,sound,True,220.8
+T020_sound,sound,-,,70,yes,83,76,104,sound,0,0,0,-,,,0,no,,,,3.422,0.446,2126.0,61.3,sound,True,299.9
+T021_sound,sound,-,,54,yes,62,58,100,sound,0,0,0,-,,,0,no,,,,2.879,0.298,81.8,60.0,sound,True,124.2
+T022_sound,sound,-,,81,no,97,107,100,sound,0,0,0,P2,,,2,no,,,,4.295,0.406,826.8,67.0,sound,True,87.0
+T023_sound,sound,-,,120,no,144,156,175,sound,0,0,0,P2,,,1,no,,,,10.415,0.732,373.5,108.7,sound,True,835.4
+T024_sound,sound,-,,110,no,133,144,165,sound,0,0,0,P2,,,2,no,,,,13.136,4.134,525.8,91.1,sound,True,380.8
+T025_sound,sound,-,,56,yes,67,68,74,sound,0,0,0,P2,,,1,no,,,,2.05,0.111,159.2,36.9,sound,True,73.0
+T026_sound,sound,-,,97,yes,116,115,139,sound,0,0,0,P2,,,4,no,,,,5.866,0.137,5251.8,81.6,sound,True,940.1
+T027_sound,sound,-,,63,no,75,71,183,sound,0,0,0,-,,,0,no,,,,5.424,0.118,537.9,104.9,sound,True,339.5
+T028_sound,sound,-,,115,yes,139,147,174,sound,0,0,0,P2,,,2,no,,,,9.912,0.476,4280.4,108.1,sound,True,362.4
+T029_sound,sound,-,,114,no,141,160,199,sound,0,0,0,P2,,,1,no,,,,22.497,0.453,2074.3,117.4,sound,True,205.1
+T030_sound,sound,-,,86,yes,109,118,123,sound,0,0,0,-,,,0,no,,,,5.815,0.149,260.1,75.6,sound,True,262.3
+T031_sound,sound,-,,57,yes,70,67,202,sound,0,0,0,P2,,,1,no,,,,12.013,0.524,466.0,112.6,sound,True,450.3
+T032_sound,sound,-,,58,no,69,74,104,sound,0,0,0,-,,,0,no,,,,3.037,0.077,73.6,61.4,sound,True,54.2
+T033_sound,sound,-,,130,no,164,188,252,sound,0,0,0,P2,,,4,no,,,,16.101,0.316,3418.4,137.8,sound,True,276.5
+T034_sound,sound,-,,91,yes,110,111,345,sound,0,0,0,-,,,0,no,,,,15.415,0.334,2379.2,231.7,sound,True,565.8
+T035_sound,sound,-,,113,yes,138,141,261,sound,0,0,0,P2,,,2,no,,,,26.094,2.423,4941.7,141.3,sound,True,1448.2
+T036_sound,sound,-,,55,no,65,73,65,sound,0,0,0,-,,,0,no,,,,3.227,0.045,113.8,33.1,sound,True,19.8
+T037_sound,sound,-,,42,no,55,66,55,sound,0,0,0,-,,,0,no,,,,1.361,0.04,21.2,29.5,sound,True,16.7
+T038_sound,sound,-,,62,no,74,76,231,sound,0,0,0,-,,,0,no,,,,12.999,0.401,111.0,124.0,sound,True,199.6
+T039_sound,sound,-,,127,no,146,153,201,sound,0,0,0,-,,,0,no,,,,11.07,0.328,1315.3,118.4,sound,True,1240.5
+T040_sound,sound,-,,123,yes,158,171,187,sound,0,0,0,-,,,0,no,,,,12.072,1.522,1284.8,112.9,sound,True,1440.7
+T041_sound,sound,-,,72,yes,85,84,305,sound,0,0,0,-,,,0,no,,,,11.681,0.615,270.1,162.7,sound,True,1694.0
+T042_sound,sound,-,,57,no,71,79,121,sound,0,0,0,-,,,0,no,,,,6.483,0.069,90.2,75.1,sound,True,85.0
+T043_sound,sound,-,,33,no,42,49,42,sound,0,0,0,-,,,0,no,,,,1.409,0.058,38.4,21.4,sound,True,8.0
+T044_sound,sound,-,,86,yes,105,110,170,sound,0,0,0,P2,,,1,no,,,,12.557,0.278,523.2,93.2,sound,True,274.8
+T045_sound,sound,-,,25,yes,33,31,37,sound,0,0,0,-,,,0,no,,,,0.963,0.033,20.1,19.6,sound,True,29.7
+T046_sound,sound,-,,97,no,120,139,183,sound,0,0,0,-,,,0,no,,,,10.108,1.015,1048.1,111.8,sound,True,130.0
+T047_sound,sound,-,,49,no,63,71,65,sound,0,0,0,P2,,,1,no,,,,3.095,0.11,238.1,33.8,sound,True,49.1
+T048_sound,sound,-,,96,yes,116,124,140,sound,0,0,0,-,,,0,no,,,,6.092,0.283,357.8,81.9,sound,True,189.7
+T049_sound,sound,-,,98,yes,121,130,227,sound,0,0,0,-,,,0,no,,,,11.018,0.13,1665.8,128.2,sound,True,313.5
+T050_sound,sound,-,,49,no,59,65,64,sound,0,0,0,P2,,,1,no,,,,1.622,0.027,144.3,32.8,sound,True,28.3
+T051_sound,sound,-,,45,no,53,57,112,sound,0,0,0,-,,,0,no,,,,2.696,0.12,23.7,64.6,sound,True,125.7
+T052_sound,sound,-,,29,yes,37,33,47,sound,0,0,0,-,,,0,no,,,,1.663,0.083,31.1,26.5,sound,True,49.3
+T053_sound,sound,-,,121,yes,149,161,158,sound,0,0,0,P2,,,2,no,,,,9.205,0.178,2387.5,88.4,sound,True,1056.8
+T054_sound,sound,-,,42,yes,55,56,62,sound,0,0,0,-,,,0,no,,,,3.172,0.041,46.6,32.1,sound,True,77.8
+T055_sound,sound,-,,34,yes,41,40,43,sound,0,0,0,-,,,0,no,,,,1.663,0.034,49.5,23.9,sound,True,30.8
+T056_sound,sound,-,,127,no,159,177,210,sound,0,0,0,P2,,,1,no,,,,16.539,2.813,4483.0,121.6,sound,True,1171.1
+T057_sound,sound,-,,102,no,124,136,139,sound,0,0,0,P2,,,4,no,,,,11.522,0.216,1187.6,81.6,sound,True,349.5
+T058_sound,sound,-,,22,no,27,28,35,sound,0,0,0,-,,,0,no,,,,0.896,0.091,10.3,19.0,sound,True,14.0
+T059_sound,sound,-,,46,no,53,56,55,sound,0,0,0,P2,,,1,no,,,,2.193,0.119,158.4,29.4,sound,True,30.2
+T060_sound,sound,-,,83,yes,101,103,141,sound,0,0,0,P2,,,4,no,,,,9.748,0.093,2359.8,82.3,sound,True,272.3
+T061_sound,sound,-,,66,yes,86,90,115,sound,0,0,0,P2,,,1,no,,,,4.4,0.176,570.6,72.8,sound,True,165.2
+T062_sound,sound,-,,65,no,81,89,594,sound,0,0,0,-,,,0,no,,,,28.69,5.546,88.3,370.0,sound,True,1218.5
+T063_sound,sound,-,,75,yes,93,95,111,sound,0,0,0,P2,,,2,no,,,,4.095,0.144,1315.8,71.2,sound,True,166.3
+T064_sound,sound,-,,69,no,84,89,206,sound,0,0,0,P2,,,1,no,,,,7.205,0.118,319.2,121.5,sound,True,284.8
+T065_sound,sound,-,,57,yes,73,77,303,sound,0,0,0,P2,,,1,no,,,,19.344,0.269,317.4,162.0,sound,True,253.7
+T066_sound,sound,-,,88,no,111,128,113,sound,0,0,0,P2,,,1,no,,,,8.455,0.924,501.3,71.9,sound,True,154.7
+T067_sound,sound,-,,146,yes,176,190,471,sound,0,0,0,-,,,0,no,,,,37.654,3.021,1313.0,318.9,sound,True,1456.0
+T068_sound,sound,-,,65,no,81,91,223,sound,0,0,0,P2,,,1,no,,,,8.421,0.397,327.0,128.3,sound,True,158.1
+T069_sound,sound,-,,98,yes,125,136,278,sound,0,0,0,P2,,,2,no,,,,16.355,3.085,3841.7,150.4,sound,True,297.0
+T070_sound,sound,-,,75,no,88,97,88,sound,0,0,0,P2,,,1,no,,,,3.061,0.082,148.4,62.5,sound,True,56.8
+T071_sound,sound,-,,72,no,89,98,111,sound,0,0,0,-,,,0,no,,,,4.162,0.238,207.7,71.4,sound,True,127.2
+T072_sound,sound,-,,39,no,51,61,51,sound,0,0,0,-,,,0,no,,,,1.495,0.203,93.8,27.9,sound,True,7.6
+T073_sound,sound,-,,88,no,106,116,106,sound,0,0,0,P2,,,3,no,,,,4.515,0.206,1207.8,69.1,sound,True,149.1
+T074_sound,sound,-,,88,yes,112,114,539,sound,0,0,0,-,,,0,no,,,,26.071,0.416,1476.3,355.4,sound,True,991.0
+T075_sound,sound,-,,128,yes,157,170,310,sound,0,0,0,P2,,,3,no,,,,34.705,0.371,5556.6,188.2,sound,True,1423.7
+T076_sound,sound,-,,98,yes,118,122,142,sound,0,0,0,P2,,,2,no,,,,13.929,0.198,1776.5,82.6,sound,True,335.1
+T077_sound,sound,-,,27,no,32,35,32,sound,0,0,0,-,,,0,no,,,,0.496,0.02,5.8,18.2,sound,True,5.1
+T078_sound,sound,-,,140,no,166,184,309,sound,0,0,0,-,,,0,no,,,,20.577,0.207,1512.9,189.6,sound,True,1184.1
+T079_sound,sound,-,,71,no,90,95,279,sound,0,0,0,P2,,,3,no,,,,10.484,0.327,1456.6,150.6,sound,True,546.7
+T080_sound,sound,-,,96,no,118,124,130,sound,0,0,0,-,,,0,no,,,,5.709,0.108,636.7,78.2,sound,True,300.2
+T081_sound,sound,-,,67,yes,84,83,151,sound,0,0,0,-,,,0,no,,,,6.155,1.287,535.8,86.5,sound,True,260.5
+T082_sound,sound,-,,145,no,186,211,232,sound,0,0,0,P2,,,1,no,,,,16.043,0.153,1903.4,129.6,sound,True,1602.2
+T083_sound,sound,-,,63,yes,81,85,96,sound,0,0,0,P2,,,2,no,,,,5.517,0.123,472.1,65.6,sound,True,128.5
+T084_sound,sound,-,,96,no,121,140,234,sound,0,0,0,-,,,0,no,,,,12.069,0.268,423.7,131.7,sound,True,207.5
+T085_sound,sound,-,,23,yes,30,25,34,sound,0,0,0,P2,,,1,no,,,,0.929,0.056,25.7,18.7,sound,True,35.4
+T086_sound,sound,-,,84,no,107,124,177,sound,0,0,0,P2,,,1,no,,,,12.947,0.907,1279.4,110.0,sound,True,136.7
+T087_sound,sound,-,,74,no,91,100,94,sound,0,0,0,P2,,,1,no,,,,3.264,0.036,333.2,64.9,sound,True,89.8
+T088_sound,sound,-,,44,no,52,54,116,sound,0,0,0,P2,,,2,no,,,,3.557,0.86,123.6,66.0,sound,True,100.7
+T089_sound,sound,-,,24,no,28,28,31,sound,0,0,0,-,,,0,no,,,,0.68,0.03,6.5,17.9,sound,True,15.2
+T090_sound,sound,-,,72,no,86,96,113,sound,0,0,0,-,,,0,no,,,,3.848,0.033,126.4,72.1,sound,True,66.5
+T091_sound,sound,-,,87,no,114,127,228,sound,0,0,0,P2,,,1,no,,,,10.71,0.115,412.3,130.1,sound,True,304.7
+T092_sound,sound,-,,94,no,121,140,330,sound,0,0,0,-,,,0,no,,,,17.356,0.344,151.1,199.8,sound,True,204.9
+T093_sound,sound,-,,115,no,142,159,247,sound,0,0,0,P2,,,1,no,,,,13.784,0.184,1302.5,135.6,sound,True,578.6
+T094_sound,sound,-,,54,no,61,56,99,sound,0,0,0,-,,,0,no,,,,2.419,0.032,244.9,59.7,sound,True,138.0
+T095_sound,sound,-,,41,yes,54,55,71,sound,0,0,0,-,,,0,no,,,,1.751,0.085,62.3,35.5,sound,True,62.4
+T096_sound,sound,-,,121,yes,154,167,229,sound,0,0,0,-,,,0,no,,,,16.564,3.04,4456.4,129.0,sound,True,991.5
+T097_sound,sound,-,,141,yes,172,177,299,sound,0,0,0,P2,,,2,no,,,,23.134,3.567,54681.3,158.9,sound,True,2631.9
+T098_sound,sound,-,,80,no,96,96,197,sound,0,0,0,P2,,,6,no,,,,15.33,0.308,1302.7,117.1,sound,True,583.2
+T099_sound,sound,-,,69,no,84,89,95,sound,0,0,0,-,,,0,no,,,,5.629,0.131,425.4,65.2,sound,True,95.1
+T100_sound,sound,-,,25,yes,33,31,49,sound,0,0,0,-,,,0,no,,,,0.791,0.017,13.8,27.3,sound,True,29.8
+T101_sound,sound,-,,51,yes,63,63,111,sound,0,0,0,P2,,,1,no,,,,3.219,0.053,175.7,64.3,sound,True,86.6
+T102_sound,sound,-,,84,yes,104,112,126,sound,0,0,0,P2,,,2,no,,,,9.188,0.325,646.3,76.6,sound,True,156.8
+T103_sound,sound,-,,111,no,135,149,206,sound,0,0,0,-,,,0,no,,,,21.153,0.125,3524.5,120.1,sound,True,418.1
+T104_sound,sound,-,,21,yes,26,23,28,sound,0,0,0,-,,,0,no,,,,0.702,0.03,12.2,17.1,sound,True,17.4
+T105_sound,sound,-,,51,yes,65,67,69,sound,0,0,0,-,,,0,no,,,,3.218,0.317,65.6,35.2,sound,True,71.8
+T106_sound,sound,-,,117,yes,143,157,155,sound,0,0,0,-,,,0,no,,,,8.802,0.162,504.1,87.4,sound,True,238.8
+T107_sound,sound,-,,104,yes,127,132,155,sound,0,0,0,P2,,,2,no,,,,7.819,0.362,754.3,87.6,sound,True,1222.7
+T108_sound,sound,-,,131,no,165,183,288,sound,0,0,0,P2,,,2,no,,,,23.911,3.142,1389.2,154.3,sound,True,1510.5
+T109_sound,sound,-,,101,yes,123,125,168,sound,0,0,0,-,,,0,no,,,,15.835,0.311,5642.2,92.5,sound,True,584.0
+T110_sound,sound,-,,55,yes,65,61,111,sound,0,0,0,P2,,,1,no,,,,4.876,0.546,162.5,64.3,sound,True,174.9
+T111_sound,sound,-,,57,no,76,83,171,sound,0,0,0,P2,,,2,no,,,,9.608,0.248,531.3,103.2,sound,True,306.0
+T112_sound,sound,-,,42,yes,51,50,88,sound,0,0,0,P2,,,1,no,,,,2.617,0.553,59.0,55.4,sound,True,97.9
+T113_sound,sound,-,,126,no,150,162,202,sound,0,0,0,P2,,,1,no,,,,21.876,1.029,2047.0,118.7,sound,True,797.1
+T114_sound,sound,-,,26,no,31,32,33,sound,0,0,0,-,,,0,no,,,,0.837,0.027,22.0,18.4,sound,True,14.5
+T115_sound,sound,-,,102,no,126,126,426,sound,0,0,0,P2,,,1,no,,,,38.109,1.504,3385.9,270.7,sound,True,2668.0
+T116_sound,sound,-,,47,no,58,59,598,sound,0,0,0,-,,,0,no,,,,18.456,1.41,48.7,378.1,sound,True,3631.9
+T117_sound,sound,-,,66,no,78,86,85,sound,0,0,0,-,,,0,no,,,,3.216,0.804,117.2,54.3,sound,True,55.0
+T118_sound,sound,-,,55,no,67,75,72,sound,0,0,0,-,,,0,no,,,,3.832,0.128,59.5,36.2,sound,True,64.5
+T119_sound,sound,-,,52,no,61,66,78,sound,0,0,0,-,,,0,no,,,,3.919,0.043,118.7,44.6,sound,True,55.1
+T120_sound,sound,-,,129,no,163,183,221,sound,0,0,0,P2,,,1,no,,,,29.14,0.524,7865.3,125.8,sound,True,1078.2
+T121_P1,faulty,P1,n34,94,no,117,127,560,unsound,2,0,2,P1,True,True,2,yes,True,,,49.332,0.531,761.0,343.5,unsound,False,69.2
+T122_P1,faulty,P1,n13,40,no,48,50,17,unsound,3,0,34,P1 P2,True,True,2,yes,True,,,0.643,0.048,215.7,9.8,unsound,False,8.4
+T123_P1,faulty,P1,n31,70,no,82,81,127,unsound,2,0,2,P1,True,True,2,yes,True,,,6.974,0.087,483.6,71.8,unsound,False,175.4
+T124_P1,faulty,P1,n7,55,no,70,76,153,unsound,2,0,2,P1,True,True,2,yes,True,,,7.786,0.417,553.0,80.6,unsound,False,24.0
+T125_P1,faulty,P1,n17,21,no,27,28,33,unsound,2,0,2,P1 P2,True,True,3,yes,False,,,0.672,0.041,840.7,17.1,unsound,False,5.1
+T126_P1,faulty,P1,n10,136,no,163,174,164,unsound,3,0,8,P1 P2,True,True,2,yes,True,,,18.385,0.471,18341.3,90.9,unsound,False,116.6
+T127_P1,faulty,P1,n37,77,no,100,110,535,unsound,2,0,2,P1 P2,True,True,4,yes,False,,,44.083,0.339,2373.7,333.6,unsound,False,125.7
+T128_P1,faulty,P1,n11,31,no,40,43,19,unsound,3,0,25,P1 P2,True,True,2,yes,True,,,0.604,0.039,99.9,10.2,unsound,False,7.6
+T129_P1,faulty,P1,n56,68,no,82,81,122,unsound,2,0,15,P1 P2,True,True,3,yes,False,,,7.319,0.089,5102.5,61.9,unsound,False,81.9
+T130_P1,faulty,P1,n4,33,no,43,50,41,unsound,2,0,2,P1,True,True,2,yes,True,,,1.519,0.029,40.6,19.7,unsound,False,3.3
+T131_P1,faulty,P1,n4,32,no,38,39,43,unsound,2,0,2,P1 P2,True,True,3,yes,False,,,0.865,0.09,800.2,22.8,unsound,False,7.0
+T132_P1,faulty,P1,n23,103,no,131,141,175,unsound,3,0,2,P1 P2,True,True,3,yes,False,,,16.764,0.513,8845.8,109.1,unsound,False,86.6
+T133_P1,faulty,P1,n9,75,no,93,96,190,unsound,2,0,34,P1 P2,True,True,3,yes,False,,,9.691,2.776,3325.6,101.6,unsound,False,120.0
+T134_P1,faulty,P1,n24,34,no,40,41,41,unsound,2,0,2,P1,True,True,2,yes,True,,,1.169,0.064,58.7,19.9,unsound,False,7.6
+T135_P1,faulty,P1,n4,25,no,30,26,39,unsound,2,0,2,P1,True,True,2,yes,True,,,0.72,0.183,18.6,19.0,unsound,False,21.0
+T136_P1,faulty,P1,n27,105,no,127,138,155,unsound,2,0,88,P1 P2,True,True,3,yes,False,,,14.46,0.59,4540.4,74.9,unsound,False,76.5
+T137_P1,faulty,P1,n14,22,no,32,39,20,unsound,2,0,17,P1 P2,True,True,2,yes,True,,,0.57,0.011,57.6,12.1,unsound,False,2.1
+T138_P1,faulty,P1,n24,138,no,169,188,39,unsound,3,0,145,P1 P2,True,True,3,yes,False,,,2.755,0.129,16797.5,20.4,unsound,False,57.3
+T139_P1,faulty,P1,n4,29,no,38,40,68,unsound,2,0,2,P1 P2,True,True,3,yes,False,,,1.208,0.018,766.5,33.6,unsound,False,8.7
+T140_P1,faulty,P1,n21,97,no,122,127,157,unsound,3,0,2,P1 P2,True,True,3,yes,False,,,13.602,0.492,3373.0,88.8,unsound,False,141.2
+T141_P2,faulty,P2,n58,95,no,119,122,174,unsound,1,0,5,P2,True,True,2,yes,True,,,7.808,0.201,6994.4,108.7,unsound,False,400.5
+T142_P2,faulty,P2,n43,123,no,147,158,120,unsound,1,0,61,P2,True,True,3,yes,False,,,11.79,0.376,3021.6,69.1,unsound,False,79.3
+T143_P2,faulty,P2,n34,108,no,134,149,81,unsound,1,0,101,P2,True,True,2,yes,False,,,7.908,0.162,5221.5,39.1,unsound,False,63.9
+T144_P2,faulty,P2,n39,99,no,122,132,254,unsound,1,0,20,P1 P2,True,True,5,yes,False,,,22.73,0.436,4962.4,140.6,unsound,False,77.1
+T145_P2,faulty,P2,n23,39,no,47,50,30,unsound,1,0,17,P1 P2,True,True,3,yes,False,,,1.147,0.059,676.6,18.0,unsound,False,9.0
+T146_P2,faulty,P2,n108,126,no,156,169,195,unsound,1,0,28,P2,True,True,2,yes,True,,,14.69,2.791,11231.1,116.6,unsound,False,392.5
+T147_P2,faulty,P2,n44,97,no,120,132,127,unsound,1,0,6,P2,True,True,1,yes,True,,,5.984,0.141,2314.8,77.1,unsound,False,45.4
+T148_P2,faulty,P2,n47,84,no,100,109,55,unsound,1,0,48,P1 P2,True,True,4,yes,False,,,4.63,0.063,2962.3,28.6,unsound,False,58.4
+T149_P2,faulty,P2,n20,86,no,110,121,31,unsound,1,0,94,P2,True,True,2,yes,True,,,1.579,0.178,2520.9,18.9,unsound,False,104.9
+T150_P2,faulty,P2,n11,51,no,63,64,299,unsound,1,0,10,P2,True,True,2,yes,False,,,10.064,1.113,1326.0,155.5,unsound,False,44.2
+T151_P2,faulty,P2,n5,133,no,166,190,3,unsound,1,0,188,P1 P2,True,True,2,yes,True,,,0.454,0.026,6974.1,5.3,unsound,False,73.1
+T152_P2,faulty,P2,n25,76,no,92,97,207,unsound,1,0,6,P2,True,True,1,yes,True,,,15.103,0.81,576.1,121.8,unsound,False,49.4
+T153_P2,faulty,P2,n70,104,no,126,129,429,unsound,1,0,8,P2,True,True,2,yes,False,,,25.582,8.125,4161.1,274.8,unsound,False,95.6
+T154_P2,faulty,P2,n17,47,no,57,64,21,unsound,1,0,39,P2,True,True,1,yes,True,,,0.531,0.03,91.5,12.4,unsound,False,3.4
+T155_P2,faulty,P2,n70,107,no,125,138,119,unsound,1,0,9,P2,True,True,1,yes,True,,,10.288,0.366,1556.1,74.2,unsound,False,23.7
+T156_P2,faulty,P2,n85,103,no,130,142,310,unsound,1,0,30,P1 P2,True,True,3,yes,False,,,28.92,1.369,2493.5,166.2,unsound,False,92.7
+T157_P2,faulty,P2,n8,49,no,61,60,79,unsound,1,0,8,P2,True,True,1,yes,True,,,3.343,0.064,392.5,45.3,unsound,False,38.5
+T158_P2,faulty,P2,n52,92,no,107,113,96,unsound,1,0,50,P1 P2,True,True,4,yes,False,,,7.503,0.178,3122.9,51.6,unsound,False,40.2
+T159_P2,faulty,P2,n22,61,no,76,80,75,unsound,1,0,12,P2,True,True,2,yes,False,,,4.663,0.054,1535.9,37.7,unsound,False,41.1
+T160_P2,faulty,P2,n81,94,no,118,127,284,unsound,1,0,22,P2,True,True,1,yes,True,,,23.959,4.702,3582.0,153.8,unsound,False,63.2
+T161_P3,faulty,P3,n93,101,no,125,137,20000,unsound,0,1,0,P2 P3,True,False,4,yes,False,,,1764.21,346.667,7435.0,21355.4,unsound,False,55.0
+T162_P3,faulty,P3,n14,32,no,41,45,67,unsound,0,1,0,P3,True,False,2,yes,True,,,1.355,0.107,26.8,34.7,unsound,False,7.1
+T163_P3,faulty,P3,n63,80,no,100,115,263,unsound,0,1,0,P2 P3,True,False,3,yes,False,,,21.559,0.448,2579.6,138.4,unsound,False,20.8
+T164_P3,faulty,P3,n4,21,no,27,30,153,unsound,0,1,0,P3,True,False,2,yes,True,,,4.419,0.066,20.1,73.7,unsound,False,2.0
+T165_P3,faulty,P3,n74,93,no,117,131,7549,unsound,0,1,0,P3,True,False,2,yes,True,,,720.044,74.713,1253.0,8311.4,unsound,False,24.5
+T166_P3,faulty,P3,n4,56,no,68,76,20000,unsound,0,0,0,P3,True,False,2,yes,True,,,926.426,148.125,875.3,20710.4,unsound,False,5.2
+T167_P3,faulty,P3,n21,47,no,58,64,155,unsound,0,1,0,P3,True,False,2,yes,True,,,4.173,0.145,86.1,76.0,unsound,False,14.5
+T168_P3,faulty,P3,n8,90,no,110,123,20000,unsound,0,0,0,P3,True,False,2,yes,True,,,1465.426,343.712,2436.5,20123.7,unsound,False,39.9
+T169_P3,faulty,P3,n19,28,no,37,38,339,unsound,0,1,0,P3,True,False,2,yes,True,,,12.094,0.286,46.5,171.6,unsound,False,7.2
+T170_P3,faulty,P3,n59,118,no,148,158,20000,inconclusive,0,0,9,P3,True,False,2,yes,True,,,1907.127,117.78,3281.9,23788.7,inconclusive,False,174.5
+T171_P3,faulty,P3,n4,27,no,32,33,4698,unsound,0,1,0,P3,True,False,2,yes,True,,,140.145,33.796,171.8,4600.8,unsound,False,2.0
+T172_P3,faulty,P3,n8,119,no,140,145,20000,inconclusive,0,0,61,P3,True,False,2,yes,True,,,1526.98,60.231,14286.5,22345.8,inconclusive,False,105.7
+T173_P3,faulty,P3,n40,57,no,69,73,1198,unsound,0,1,0,P3,True,False,2,yes,True,,,62.36,10.355,211.4,967.2,unsound,False,20.1
+T174_P3,faulty,P3,n46,89,no,107,122,1308,unsound,0,1,0,P3,True,False,2,yes,True,,,77.073,11.075,421.4,909.1,unsound,False,13.9
+T175_P3,faulty,P3,n18,101,no,122,134,20000,unsound,0,1,0,P2 P3,True,False,5,yes,False,,,1782.232,162.384,5524.1,19624.4,unsound,False,32.5
+T176_P3,faulty,P3,n42,98,no,121,139,424,unsound,0,1,0,P3,True,False,2,yes,True,,,25.47,2.423,276.2,252.1,unsound,False,17.6
+T177_P3,faulty,P3,n16,95,no,121,138,20000,unsound,0,1,0,P2 P3,True,False,4,yes,False,,,1729.102,212.464,4798.0,19944.6,unsound,False,36.7
+T178_P3,faulty,P3,n22,129,no,165,178,20000,unsound,0,0,0,P2 P3,True,False,8,yes,False,,,2725.081,123.12,52033.8,20493.8,unsound,False,238.1
+T179_P3,faulty,P3,n88,126,no,149,151,2901,unsound,0,1,0,P3,True,False,2,yes,True,,,279.448,14.981,4845.0,3117.3,unsound,False,253.0
+T180_P3,faulty,P3,n56,81,no,95,100,20000,unsound,0,0,0,P3,True,False,2,yes,True,,,1590.445,63.047,3036.5,20778.3,unsound,False,54.2
+T181_P4,faulty,P4,n72,78,no,95,98,1069,unsound,0,1,0,P4,True,True,1,no,,,,81.785,1.015,1314.1,864.8,unsound,False,0.6
+T182_P4,faulty,P4,n43,51,no,58,60,61,unsound,1,0,0,P4,True,True,1,no,,,,2.607,0.085,81.2,31.9,unsound,False,0.4
+T183_P4,faulty,P4,n28,51,no,62,62,116,unsound,1,0,0,P2 P4,True,True,3,yes,False,,,5.558,0.203,2002.2,66.5,unsound,False,0.7
+T184_P4,faulty,P4,n23,79,no,94,100,105,unsound,1,0,0,P4,True,True,1,no,,,,6.908,0.089,522.1,69.1,unsound,False,0.6
+T185_P4,faulty,P4,n40,108,no,140,156,352,unsound,0,1,0,P2 P4,True,True,2,yes,False,,,40.815,1.303,3078.0,237.5,unsound,False,0.8
+T186_P4,faulty,P4,n41,43,no,56,62,57,unsound,1,0,0,P2 P4,True,True,3,yes,False,,,2.729,0.095,1445.8,30.4,unsound,False,0.5
+T187_P4,faulty,P4,n118,120,no,148,163,221,unsound,1,0,0,P2 P4,True,True,2,yes,False,,,25.851,0.851,3425.7,125.9,unsound,False,1.0
+T188_P4,faulty,P4,n38,72,no,89,96,307,unsound,0,1,0,P4,True,True,1,no,,,,23.141,0.606,632.6,162.0,unsound,False,0.6
+T189_P4,faulty,P4,n35,120,no,145,157,162,unsound,1,0,0,P2 P4,True,True,5,yes,False,,,15.201,1.909,4236.3,90.2,unsound,False,0.5
+T190_P4,faulty,P4,n32,114,no,143,159,175,unsound,1,0,0,P2 P4,True,True,2,yes,False,,,18.229,1.512,3503.4,108.9,unsound,False,0.7
+T191_P4,faulty,P4,n13,88,no,105,113,216,unsound,1,0,0,P4,True,True,2,no,,,,16.852,0.594,871.2,124.7,unsound,False,0.9
+T192_P4,faulty,P4,n49,81,no,96,105,182,unsound,0,1,0,P4,True,True,1,no,,,,13.073,0.337,653.1,111.8,unsound,False,0.5
+T193_P4,faulty,P4,n17,21,no,28,29,20000,unsound,0,41,0,P2 P4,True,True,2,yes,False,,,644.38,56.415,1552.1,17838.2,unsound,False,0.2
+T194_P4,faulty,P4,n28,136,no,173,194,20000,unsound,0,2,0,P4,True,True,1,no,,,,2935.401,27.141,12947.9,21523.5,unsound,False,0.9
+T195_P4,faulty,P4,n80,80,no,97,105,147,unsound,1,0,0,P4,True,True,1,no,,,,9.644,0.199,248.3,84.9,unsound,False,0.5
+T196_P4,faulty,P4,n6,25,no,30,29,54,unsound,0,1,0,P4,True,True,1,no,,,,1.327,0.05,20.3,28.0,unsound,False,0.2
+T197_P4,faulty,P4,n47,54,no,64,68,80,unsound,0,1,0,P4,True,True,1,no,,,,2.125,0.076,190.6,39.2,unsound,False,0.2
+T198_P4,faulty,P4,n96,96,no,116,125,127,unsound,1,0,0,P4,True,True,1,no,,,,10.818,0.138,4982.2,77.5,unsound,False,7.4
+T199_P4,faulty,P4,n85,128,no,164,183,190,unsound,1,0,0,P2 P4,True,True,4,yes,False,,,20.491,0.236,8035.0,114.4,unsound,False,1.2
+T200_P4,faulty,P4,n18,57,no,67,72,78,unsound,1,0,0,P2 P4,True,True,2,yes,False,,,3.672,0.066,1571.7,38.3,unsound,False,0.4
+T201_P5,faulty,P5,n34,34,no,46,55,44,unsound,0,0,2,P5,True,True,1,no,,,,1.695,0.042,34.4,25.5,unsound,False,0.3
+T202_P5,faulty,P5,n103,103,no,128,136,351,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,29.512,1.142,8649.5,237.0,unsound,False,0.8
+T203_P5,faulty,P5,n70,70,no,82,83,166,unsound,0,0,2,P2 P5,True,True,3,yes,False,,,8.776,0.511,1780.2,92.1,unsound,False,0.4
+T204_P5,faulty,P5,n87,87,no,110,118,292,unsound,0,0,2,P5,True,True,1,no,,,,20.341,0.932,1259.0,158.7,unsound,False,0.7
+T205_P5,faulty,P5,n77,77,no,91,100,133,unsound,0,0,2,P5,True,True,1,no,,,,4.703,0.258,234.9,79.5,unsound,False,0.3
+T206_P5,faulty,P5,n148,148,no,176,191,243,unsound,0,0,2,P2 P5,True,True,3,yes,False,,,25.782,0.579,19543.8,133.8,unsound,False,0.6
+T207_P5,faulty,P5,n43,43,no,54,58,116,unsound,0,0,2,P5,True,True,1,no,,,,3.491,0.98,38.0,66.3,unsound,False,0.4
+T208_P5,faulty,P5,n59,59,no,75,84,99,unsound,0,0,2,P5,True,True,1,no,,,,5.245,0.66,171.2,67.0,unsound,False,0.3
+T209_P5,faulty,P5,n51,51,no,64,66,91,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,2.237,0.094,1481.4,56.6,unsound,False,0.3
+T210_P5,faulty,P5,n69,69,no,86,92,91,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,5.744,0.175,2238.7,63.7,unsound,False,0.7
+T211_P5,faulty,P5,n79,79,no,98,110,107,unsound,0,0,2,P5,True,True,1,no,,,,7.811,0.115,485.5,69.6,unsound,False,0.5
+T212_P5,faulty,P5,n94,94,no,124,141,896,unsound,0,0,2,P2 P5,True,True,4,yes,False,,,88.466,0.815,9687.1,723.1,unsound,False,0.6
+T213_P5,faulty,P5,n68,68,no,82,87,84,unsound,0,0,2,P2 P5,True,True,3,yes,False,,,4.768,0.184,2479.4,53.5,unsound,False,0.5
+T214_P5,faulty,P5,n42,42,no,52,57,65,unsound,0,0,2,P5,True,True,1,no,,,,2.791,0.054,131.5,33.3,unsound,False,0.4
+T215_P5,faulty,P5,n122,122,no,148,163,212,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,21.223,0.225,3470.0,122.6,unsound,False,1.2
+T216_P5,faulty,P5,n100,100,no,124,139,140,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,12.326,0.334,6362.9,81.9,unsound,False,0.7
+T217_P5,faulty,P5,n26,26,no,34,37,199,unsound,0,0,2,P5,True,True,1,no,,,,6.02,0.125,33.3,111.4,unsound,False,0.3
+T218_P5,faulty,P5,n113,113,no,139,158,160,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,16.083,0.574,3089.6,89.4,unsound,False,0.9
+T219_P5,faulty,P5,n43,43,no,56,66,54,unsound,0,0,2,P5,True,True,1,no,,,,2.628,0.153,107.0,29.1,unsound,False,0.6
+T220_P5,faulty,P5,n83,83,no,104,116,105,unsound,0,0,2,P2 P5,True,True,2,yes,False,,,7.641,0.372,2417.3,68.7,unsound,False,0.7
+T221_P6,faulty,P6,n60 n61 n63 n64,65,yes,75,75,89,unsound,1,0,0,P6,True,True,2,yes,True,88/88,True,4.422,0.193,371.7,55.8,sound,True,98.4
+T222_P6,faulty,P6,n75 n76 n78 n79,80,yes,96,102,104,unsound,1,0,0,P2 P6,True,True,3,yes,False,,,6.726,0.261,2347.6,68.9,sound,True,150.4
+T223_P6,faulty,P6,n42 n43 n45 n46,47,yes,59,59,152,unsound,1,0,0,P2 P6,True,True,3,yes,False,150/151,True,6.946,0.211,2668.4,80.5,sound,True,191.4
+T224_P6,faulty,P6,n60 n61 n63 n64,65,yes,87,97,93,unsound,1,0,0,P2 P6,True,True,4,yes,False,90/92,True,6.019,0.279,4440.8,64.8,sound,True,150.0
+T225_P6,faulty,P6,n77 n78 n80 n81,82,yes,100,104,119,unsound,1,0,0,P6,True,True,2,yes,True,118/118,True,7.594,0.083,668.3,74.4,sound,True,215.1
+T226_P6,faulty,P6,n103 n104 n106 n107,108,yes,140,150,575,unsound,1,0,0,P6,True,True,2,yes,True,574/574,True,58.976,3.158,2009.7,372.9,sound,True,2270.4
+T227_P6,faulty,P6,n106 n107 n109 n110,111,yes,138,147,248,unsound,1,0,0,P2 P6,True,True,6,yes,False,,,23.389,1.443,16074.7,136.2,sound,True,1159.1
+T228_P6,faulty,P6,n67 n68 n70 n71,72,yes,88,92,194,unsound,1,0,0,P2 P6,True,True,3,yes,False,,,12.013,0.627,2310.7,116.5,sound,True,170.6
+T229_P6,faulty,P6,n111 n112 n114 n115,116,yes,143,150,671,unsound,1,0,0,P6,True,True,2,yes,True,670/670,True,69.204,2.107,13631.5,425.0,sound,True,1480.2
+T230_P6,faulty,P6,n23 n24 n26 n27,28,yes,34,28,67,unsound,1,0,0,P6,True,True,2,yes,True,66/66,True,1.819,0.187,53.8,34.5,sound,True,82.3
+T231_P6,faulty,P6,n26 n27 n29 n30,31,yes,41,41,123,unsound,1,0,0,P6,True,True,2,yes,True,122/122,True,4.342,0.082,75.2,68.9,sound,True,117.2
+T232_P6,faulty,P6,n27 n28 n30 n31,32,yes,41,36,44,unsound,1,0,0,P2 P6,True,True,4,yes,False,30/43,True,1.003,0.25,2079.7,25.5,sound,True,57.3
+T233_P6,faulty,P6,n105 n106 n108 n109,110,yes,132,142,257,unsound,1,0,0,P6,True,True,2,yes,True,256/256,True,24.346,2.194,962.9,139.7,sound,True,372.1
+T234_P6,faulty,P6,n113 n114 n116 n117,118,yes,148,158,222,unsound,1,0,0,P2 P6,True,True,7,yes,False,,,15.223,2.574,7623.0,126.5,sound,True,1100.8
+T235_P6,faulty,P6,n75 n76 n78 n79,80,yes,97,100,116,unsound,1,0,0,P6,True,True,2,yes,True,115/115,True,4.643,0.385,622.9,73.2,sound,True,213.4
+T236_P6,faulty,P6,n61 n62 n64 n65,66,yes,79,78,387,unsound,1,0,0,P6,True,True,2,yes,True,386/386,True,12.918,0.525,474.6,264.4,sound,True,1562.6
+T237_P6,faulty,P6,n103 n104 n106 n107,108,yes,134,136,352,unsound,1,0,0,P2 P6,True,True,3,yes,False,350/351,True,27.076,1.831,5207.4,235.7,sound,True,2635.1
+T238_P6,faulty,P6,n24 n25 n27 n28,29,yes,37,35,41,unsound,1,0,0,P6,True,True,2,yes,True,40/40,True,0.959,0.547,50.2,21.3,sound,True,32.6
+T239_P6,faulty,P6,n56 n57 n59 n60,61,yes,71,67,288,unsound,1,0,0,P6,True,True,2,yes,True,287/287,True,12.59,1.402,282.1,148.2,sound,True,1887.8
+T240_P6,faulty,P6,n93 n94 n96 n97,98,yes,119,120,167,unsound,1,0,0,P6,True,True,2,yes,True,166/166,True,13.203,0.44,3835.2,92.5,sound,True,657.0
