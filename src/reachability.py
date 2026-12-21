@@ -68,6 +68,9 @@ def classify(net, m):
     if net.is_final(m):
         return "final"
     ends = getattr(net, "end_places", None)
+    if not ends and getattr(net, "cases", 1) > 1:   # several cases: any case still holding work is stuck
+        stuck = any(n and net.places[p].kind not in ("sink", "resource", "monitor") for p, n in m.items())
+        return "deadlock" if stuck else "improper completion"
     if not ends:
         return "improper completion" if net.ended(m) else "deadlock"
     # collaboration: a pool still holding work is stuck (deadlock); if only end tokens and unreceived
@@ -115,7 +118,7 @@ def analyse(net, max_states=MAX_STATES):
     option_to_complete = len(can_finish) == len(rg.markings) and not rg.truncated
     sound = option_to_complete and proper and not dead_transitions and not rg.unbounded
     unsafe_flows = sorted({p for m in rg.markings for p, n in m.items()
-                           if n > 1 and net.places[p].kind == "flow"})
+                           if n > 1 and net.places[p].kind == "flow"}) if getattr(net, "cases", 1) == 1 else []
     # A dead marking or an improper completion found in the explored part is a definite
     # violation. Without one, a search cut short by a limit proves nothing either way.
     if problems or not proper:

@@ -97,8 +97,21 @@ class PetriNet:
         """Some part of the case has reached its end (the sink, or a pool's end place)."""
         return any(m.get(p, 0) for p in (getattr(self, "end_places", None) or ("o",)))
 
+    def for_cases(self, k):
+        """The same net running k cases at once: k tokens in the source, k in the sink at the end.
+        Only for nets built from one process; the cases share the resource places."""
+        if getattr(self, "end_places", None):
+            raise ValueError("several cases are supported for single-process models only")
+        net = self.copy()
+        net.m0 = {**net.m0, "i": k}
+        net.mf = {**net.mf, "o": k}
+        net.cases = k
+        return net
+
     def improper(self, m):
         """A pool ended while work is left in it, or ended twice (proper completion is violated)."""
+        if getattr(self, "cases", 1) > 1:    # with several cases, one finishing while others run is normal
+            return False
         ends = getattr(self, "end_places", None)
         if not ends:
             return m.get("o", 0) >= 1 and not self.is_final(m)

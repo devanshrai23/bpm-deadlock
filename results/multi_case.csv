@@ -1,0 +1,19 @@
+Model,Cases,States,Deadlocks,Verdict,Patterns,Control places,Verdict after control,Good states kept
+M5_resource_deadlock,1,20,1,unsound,P6,1,sound,19/19
+M5_resource_deadlock,2,156,4,unsound,P6,1,sound,145/145
+M5_resource_deadlock,3,780,9,unsound,P6,1,sound,715/715
+M5_fixed,1,19,0,sound,-,,,
+M5_fixed,2,145,0,sound,-,,,
+M5_fixed,3,715,0,sound,-,,,
+D4_hospital_admission,1,19,1,unsound,P6,1,sound,18/18
+D4_hospital_admission,2,136,4,unsound,P6,1,sound,126/126
+D4_hospital_admission,3,624,9,unsound,P6,1,sound,570/570
+M6_full_timed,1,82,0,sound,-,,,
+M6_full_timed,2,2458,0,sound,-,,,
+M6_full_timed,3,20000,0,inconclusive,-,,,
+C1_fixed,1,212,0,sound,-,,,
+C1_fixed,2,9047,0,sound,-,,,
+C1_fixed,3,20000,0,inconclusive,-,,,
+Ward visits (two-case example),1,9,0,sound,P6,,,
+Ward visits (two-case example),2,36,1,unsound,P6,1,sound,35/35
+Ward visits (two-case example),3,100,3,unsound,P6,1,sound,95/95

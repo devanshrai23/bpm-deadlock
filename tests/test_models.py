@@ -333,3 +333,19 @@ def test_pool_created_per_message_may_finish_several_times():
                   [("order1", "bs"), ("order2", "bs")])
     r = run_pipeline(xml)["result"]
     assert r["sound"] and r["proper_completion"]
+
+
+def test_two_cases_can_deadlock_where_one_cannot():
+    """Ward visits: bed then doctor, later doctor then bed. One case is sound; two cases block each other,
+    and a control place from the two-case siphon removes the deadlock while keeping every good state."""
+    from tools.multi_case import two_case_model
+    from src.siphons import problem_siphons
+    from src.prevention import add_monitors, permissiveness
+    net = bpmn_to_petri(parse_bpmn(two_case_model()))
+    assert analyse(net)["sound"]
+    two = net.for_cases(2)
+    r = analyse(two)
+    assert len(r["deadlocks"]) == 1
+    fixed, _ = add_monitors(two, problem_siphons(two, r["dead_markings"]))
+    fr = analyse(fixed)
+    assert fr["sound"] and permissiveness(two, r, fixed, fr)["maximally_permissive"]
