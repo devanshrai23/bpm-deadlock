@@ -141,6 +141,13 @@ representations. Algorithm~2 compares two model versions and records the differe
 replace operations. The resulting model is then checked in CPN Tools, with a state-space report used for
 verification. Their evaluation uses two small examples; deadlock prevention is mentioned only briefly.
 
+Armiawan et al.~\cite{armiawan} verify collaborations between organisations. Each message flow between pools
+becomes a buffer place: the sending task adds a token and the receiving task consumes it, so a pool can wait
+for a message that never arrives. A breadth-first search checks, as a linear temporal logic property, that every
+reachable marking enables a transition or is a proper end; it stops at the first violation and reports the
+firing sequence leading to it. They evaluate on 30 generated models with injected defects, reporting precision,
+recall and running time. Shared resources and repair are outside their scope.
+
 \subsection{Soundness Checking of BPMN Models}
 Awad and Puhlmann~\cite{awad} look for deadlock patterns directly in BPMN diagrams, such as an XOR-split whose
 branches are closed by an AND-join, using BPMN-Q queries. The search runs in polynomial time and points at the
@@ -162,7 +169,9 @@ different soundness property. The checker does not model data, time or shared re
 \label{sec:gap}
 Table~\ref{tab:gap} compares the approaches. The BPMN checkers find control-flow errors, and the tool
 of~\cite{kraeuter} also suggests repairs, but none of them models shared resources. A circular wait between two
-branches that need the same loan officer is therefore invisible to them. The siphon-based methods handle exactly
+branches that need the same loan officer is therefore invisible to them; Armiawan et al.~\cite{armiawan}
+detect circular waits between pools that exchange messages, but not between branches that share a resource.
+The siphon-based methods handle exactly
 that situation, but they work on Petri nets of resource-allocation systems and do not relate an empty siphon to
 the BPMN elements that caused it or to a change in the diagram. Finally, the BPMN repairs come without a check of
 what they cost in behaviour; the side effects noted in~\cite{kraeuter} are left for the modeller to judge.
@@ -180,12 +189,14 @@ Awad and Puhlmann~\cite{awad} & \checkmark & -- & \checkmark & -- & -- \\
 Dijkman et al.~\cite{dijkman} & \checkmark & -- & -- & -- & -- \\
 Kr\"auter et al.~\cite{kraeuter} & \checkmark & -- & \checkmark & \checkmark & -- \\
 Zhang et al.~\cite{zhang} & \checkmark & -- & -- & -- & -- \\
+Armiawan et al.~\cite{armiawan} & \checkmark & -- & (\checkmark) & -- & -- \\
 Wang et al.~\cite{wang} & -- & \checkmark & -- & \checkmark & \checkmark \\
 This work & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
 \hline
 \multicolumn{6}{l}{\scriptsize BPMN: works on BPMN models. Res.: finds deadlocks caused by shared resources.}\\
 \multicolumn{6}{l}{\scriptsize Cause: shows the cause in the model. Repair: proposes or applies a fix.}\\
-\multicolumn{6}{l}{\scriptsize Kept: checks that the repair keeps the behaviour that already worked.}
+\multicolumn{6}{l}{\scriptsize Kept: checks that the repair keeps the behaviour that already worked.}\\
+\multicolumn{6}{l}{\scriptsize (\checkmark): partly; a step-by-step trace, not marked in the diagram.}
 \end{tabular}
 \label{tab:gap}
 \end{center}
@@ -727,7 +738,10 @@ none of the good states was removed in M5, D4 or C1.
 
 The current implementation has several limitations. It treats OR-joins in the same way as XOR-joins and does
 not translate sub-processes, pools, message flows or boundary events. The hierarchical mapping in~\cite{zhang}
-handles several of these constructs, but they are outside the scope of our implementation. Each model is
+handles several of these constructs, but they are outside the scope of our implementation. For message flows,
+the buffer places of Armiawan et al.~\cite{armiawan} fit our mapping directly: one place per message flow,
+filled by the sending task and emptied by the receiving one. Adding them would let the tool find deadlocks in
+which pools wait for each other's messages. Each model is
 analysed as a single case. Consequently, the tool does not detect competition between separate loan
 applications that share the same officer. We also enumerate all minimal siphons of the net and keep those
 emptied in a dead marking, rather than using the mixed-integer method in~\cite{wang}. The number of minimal
@@ -788,6 +802,10 @@ BPMN,'' Inf. Softw. Technol., vol. 50, no. 12, pp. 1281--1294, 2008.
 \bibitem{mutarraf} M. U. Mutarraf, K. Barkaoui, Z. Li, N. Wu, and T. Qu, ``Transformation of business process
 model and notation models onto Petri nets and their analysis,'' Adv. Mech. Eng., vol. 10, no. 12, pp. 1--21,
 2018, doi: 10.1177/1687814018808170.
+\bibitem{armiawan} F. A. Armiawan, R. Sarno, K. C. Febryanto, K. R. Sungkono, F. Taufany, and A. A. Sagran,
+``Petri net-based deadlock detection for verifying inter-organizational BPMN collaboration,'' in Proc. 13th
+Electrical Power, Electronics, Communications, Controls and Informatics Seminar (EECCIS), Malang, Indonesia,
+2026, pp. 751--756, doi: 10.1109/EECCIS68982.2026.11750897.
 \bibitem{awad} A. Awad and F. Puhlmann, ``Structural detection of deadlocks in business process models,'' in
 Business Information Systems (BIS 2008), LNBIP, vol. 7. Berlin, Germany: Springer, 2008, pp. 239--250,
 doi: 10.1007/978-3-540-79396-0\_21.
