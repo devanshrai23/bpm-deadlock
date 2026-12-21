@@ -81,6 +81,7 @@ class PetriNet:
         if not ends:
             return {p: n for p, n in m.items() if n} == {p: n for p, n in self.mf.items() if n}
         relaxed = not getattr(self, "strict_messages", True)
+        multi = getattr(self, "multi_ends", ())
         for p, place in self.places.items():
             n = m.get(p, 0)
             if place.kind == "message" and relaxed:     # a message nobody received may be left over
@@ -88,7 +89,7 @@ class PetriNet:
             if place.kind in ("resource", "monitor"):
                 if n != self.m0.get(p, 0):
                     return False
-            elif n and (p not in ends or n > 1):
+            elif n and (p not in ends or (n > 1 and p not in multi)):
                 return False
         return any(m.get(p, 0) for p in ends)
 
@@ -102,10 +103,11 @@ class PetriNet:
         if not ends:
             return m.get("o", 0) >= 1 and not self.is_final(m)
         pool_of = getattr(self, "place_pool", {})
+        multi = getattr(self, "multi_ends", ())
         for e in ends:
-            if m.get(e, 0) >= 2:
+            if m.get(e, 0) >= 2 and e not in multi:
                 return True
-            if m.get(e, 0) == 1 and any(m.get(p, 0) for p, pl in pool_of.items()
+            if m.get(e, 0) == 1 and e not in multi and any(m.get(p, 0) for p, pl in pool_of.items()
                                          if pl == pool_of.get(e) and p != e and self.places[p].kind != "message"):
                 return True
         return False

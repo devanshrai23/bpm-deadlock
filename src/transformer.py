@@ -190,14 +190,25 @@ def bpmn_to_petri(model, strict_messages=True):
             net.arc_out(t, p)
         main[n.id] = [t]
 
-    # message flow: a buffer place filled by the sender and emptied by the receiver
+    # message flow: a buffer place filled by the sender and emptied by the receiver. Several message flows
+    # into one receiver share its inbox: a message from any of the senders triggers it.
+    net.message_places = {}
+    by_target = {}
     for mf in model.messages.values():
-        label = f"message{' ' + repr(mf.name) if mf.name else ''}: {model.label(mf.src)} → {model.label(mf.tgt)}"
-        pm = net.add_place("msg_" + mf.id, label, "message")
-        for t in main.get(mf.src, []):
-            net.arc_out(t, pm)
-        for t in main.get(mf.tgt, []):
+        by_target.setdefault(mf.tgt, []).append(mf)
+    for tgt, mfs in by_target.items():
+        if len(mfs) == 1:
+            mf = mfs[0]
+            label = f"message{' ' + repr(mf.name) if mf.name else ''}: {model.label(mf.src)} → {model.label(tgt)}"
+            pm = net.add_place("msg_" + mf.id, label, "message")
+        else:
+            pm = net.add_place("inbox_" + tgt, f"messages for {model.label(tgt)}", "message")
+        for t in main.get(tgt, []):
             net.arc_in(pm, t)
+        for mf in mfs:
+            net.message_places[mf.id] = pm
+            for t in main.get(mf.src, []):
+                net.arc_out(t, pm)
 
     if collab:   # the case starts the pools that do not wait for a message; it ends when all started pools have
         pools = [pl for pl in model.pools
@@ -208,6 +219,8 @@ def bpmn_to_petri(model, strict_messages=True):
             net.arc_out(t0, begin(pl))
         net.end_places = {finish(pl) for pl in model.pools
                           if any(n.pool == pl and n.kind == "end" for n in model.nodes.values())}
+        # a pool created by messages may run once per message, so its end place may count several instances
+        net.multi_ends = {finish(pl) for pl in model.pools if pl not in pools and finish(pl) in net.end_places}
         net.place_pool = owner
         net.strict_messages = strict_messages
 
@@ -255,7 +268,7 @@ def check_mapping(model, net):
         if not any(p in net.pre[t] for t in by_node.get(f.tgt, [])):
             errors.append(f"flow {f.id}: place not consumed by '{model.label(f.tgt)}'")
     for mf in model.messages.values():
-        p = "msg_" + mf.id
+        p = getattr(net, "message_places", {}).get(mf.id, "msg_" + mf.id)
         if p not in net.places:
             errors.append(f"message flow {mf.id} has no place")
             continue

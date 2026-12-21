@@ -311,3 +311,25 @@ def test_interrupting_boundary_event_is_an_alternative_path():
                 [("s", "A"), ("A", "j"), ("b", "Late"), ("Late", "j"), ("j", "e")])
     out = run_pipeline(xml)
     assert out["result"]["sound"] and "P5" not in {i["code"] for i in out["issues"]}
+
+
+def test_receiver_with_two_senders_needs_one_message():
+    """Two message flows into one receive event are alternatives: a message from either sender triggers it."""
+    xml = _collab({"A": ('<startEvent id="as"/>' + MSG_CATCH.format("get") + '<endEvent id="ae"/>',
+                         [("as", "get"), ("get", "ae")]),
+                   "B": ('<startEvent id="bs"/><exclusiveGateway id="x"/><exclusiveGateway id="j"/>' + _task("fast")
+                         + _task("slow") + '<endEvent id="be"/>',
+                         [("bs", "x"), ("x", "fast"), ("x", "slow"), ("fast", "j"), ("slow", "j"), ("j", "be")])},
+                  [("fast", "get"), ("slow", "get")])
+    out = run_pipeline(xml)
+    assert out["mapping_errors"] == [] and out["result"]["sound"]
+
+
+def test_pool_created_per_message_may_finish_several_times():
+    """Each message to a message start event creates an instance; two finished instances end properly."""
+    xml = _collab({"A": ('<startEvent id="as"/>' + _task("order1") + _task("order2") + '<endEvent id="ae"/>',
+                         [("as", "order1"), ("order1", "order2"), ("order2", "ae")]),
+                   "B": (MSG_START.format("bs") + _task("cook") + '<endEvent id="be"/>', [("bs", "cook"), ("cook", "be")])},
+                  [("order1", "bs"), ("order2", "bs")])
+    r = run_pipeline(xml)["result"]
+    assert r["sound"] and r["proper_completion"]
