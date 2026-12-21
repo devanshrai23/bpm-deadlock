@@ -9,6 +9,8 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage[hidelinks]{hyperref} % real clickable links; load last
@@ -174,7 +176,8 @@ detect circular waits between pools that exchange messages, but not between bran
 The siphon-based methods handle exactly
 that situation, but they work on Petri nets of resource-allocation systems and do not relate an empty siphon to
 the BPMN elements that caused it or to a change in the diagram. Finally, the BPMN repairs come without a check of
-what they cost in behaviour; the side effects noted in~\cite{kraeuter} are left for the modeller to judge.
+what they cost in behaviour; the side effects noted in~\cite{kraeuter} are left for the modeller to judge. Table~\ref{tab:io}
+lists what the four works closest to ours take as input, what they return and how they were evaluated.
 
 \begin{table}[htbp]
 \caption{Comparison of Approaches (\checkmark{} = supported, -- = not addressed)}
@@ -201,6 +204,31 @@ This work & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
 \label{tab:gap}
 \end{center}
 \end{table}
+
+\begin{table*}[htbp]
+\caption{Input, Output and Evaluation of the Works Closest to Ours}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|L{0.09\textwidth}|L{0.15\textwidth}|L{0.2\textwidth}|L{0.19\textwidth}|L{0.15\textwidth}|L{0.13\textwidth}|}
+\hline
+\textbf{Work} & \textbf{Input} & \textbf{Method} & \textbf{Output} & \textbf{Evaluation data} & \textbf{Metrics reported} \\
+\hline
+Kr\"auter et al.~\cite{kraeuter} & BPMN model in bpmn.io, including message flows & BPMN token semantics coded directly in Rust, no Petri net; breadth-first search; each task is one step & Verdict per soundness property and safeness; faulty elements highlighted; animated counterexample; quick fixes & 500 generated models (up to 4\,000 elements); parallel-branch benchmark; 8 published models & Mean running time over $\ge$10 runs; states; violated properties \\
+\hline
+Zhang et al.~\cite{zhang} & BPMN collaboration (pools, sub-processes, message flows), old and new version & Split by pool, sub-process and gateway pair; hierarchical coloured Petri net; mapping check (Alg.~1); change detection (Alg.~2); CPN Tools & Coloured Petri net; list of insert, delete and replace operations; state-space report & 2 case studies (a 9-state payment change; an AI service process) & Mapping complete; states reachable; number of deadlocks \\
+\hline
+Wang et al.~\cite{wang} & Petri net of a resource-allocation system (ordinary S$^4$PR, one token per resource) & Mixed-integer programs find siphons that can empty; one or more control places per siphon, all arcs of weight one & Controlled net that stays live and keeps every good state (proved) & 2 example nets (17 and 282 states) & Good states kept; control places; arc weights \\
+\hline
+Armiawan et al.~\cite{armiawan} & BPMN collaboration with message flows & Message flow as buffer place; breadth-first search for a non-final dead marking, stopping at the first & Deadlock-free or not; trace to the first deadlock & 30 generated models (20--150 nodes); 1 supply-chain case & Precision, recall, F1; time and memory against state count \\
+\hline
+This work & BPMN 2.0 file; resources, durations and probabilities in documentation fields & Workflow net; six structural patterns; breadth-first search of all states; minimal siphons; quick fixes and control places; re-analysis & Soundness and safeness verdicts; every dead marking with its trace; elements highlighted; corrected BPMN; control places; timed simulation & 16 models (11 loan, 5 other domains); benchmark of~\cite{kraeuter}; pm4py cross-check & States; deadlocks; soundness; running time; good states kept; agreement with pm4py \\
+\hline
+\end{tabular}
+\label{tab:io}
+\end{center}
+\end{table*}
 
 This leaves three gaps, which the methodology in Section~\ref{sec:method} addresses:
 \begin{enumerate}
@@ -721,6 +749,41 @@ order in the diagram before any state was explored. For G2, each empty siphon le
 release the two resources, and the control place was attached to exactly those tasks. For G3, every candidate fix
 was analysed again before it was offered, the control places kept all good states, and the split-side
 alternatives were reported but not applied because they change what the business does.
+
+Table~\ref{tab:cap} compares capabilities with the four works of Table~\ref{tab:io}. Ours is the only one that
+combines BPMN, shared resources, repair and a check that the repair keeps good states. It lacks message flows
+between pools, which three of the four support, and a labelled test set like that of~\cite{armiawan}.
+
+\begin{table}[htbp]
+\caption{Capabilities of the Closest Works and Ours (\checkmark{} = yes, (\checkmark) = partly, -- = no)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Capability} & \cite{kraeuter} & \cite{zhang} & \cite{wang} & \cite{armiawan} & \textbf{Ours} \\
+\hline
+Works on BPMN & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Pools and message flows & \checkmark & \checkmark & -- & \checkmark & -- \\
+Shared resources & -- & -- & \checkmark & -- & \checkmark \\
+Full soundness & \checkmark & (\checkmark) & (\checkmark) & (\checkmark) & \checkmark \\
+Safeness & \checkmark & -- & -- & -- & \checkmark \\
+Trace to the problem & \checkmark & -- & -- & (\checkmark) & \checkmark \\
+Cause marked in diagram & \checkmark & -- & -- & -- & \checkmark \\
+Repair & \checkmark & -- & \checkmark & -- & \checkmark \\
+Repair keeps good states & -- & -- & \checkmark & -- & \checkmark \\
+Re-check after repair & \checkmark & \checkmark & -- & -- & \checkmark \\
+Timed simulation & -- & -- & -- & -- & \checkmark \\
+Labelled test set & -- & -- & -- & \checkmark & -- \\
+Running times reported & \checkmark & -- & -- & \checkmark & \checkmark \\
+\hline
+\multicolumn{6}{l}{\scriptsize Full soundness: \cite{zhang} reports deadlocks and dead transitions,}\\
+\multicolumn{6}{l}{\scriptsize \cite{wang} liveness, \cite{armiawan} deadlocks only. Trace: \cite{armiawan} stops at the}\\
+\multicolumn{6}{l}{\scriptsize first deadlock. Keeps good states: proved in~\cite{wang}, measured here.}
+\end{tabular}
+\label{tab:cap}
+\end{center}
+\end{table}
 
 C1 demonstrates why the framework repeats its analysis after every repair. Reachability exploration initially
 reveals only defects on paths that can be reached; other errors may remain hidden behind dead transitions until
