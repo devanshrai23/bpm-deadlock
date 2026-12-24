@@ -238,7 +238,7 @@ If you use the tool or its evaluation data, please cite it. GitHub shows the det
 
 ## References
 
-1. T. Kräuter, P. Stünkel, A. Rutle, H. König, Y. Lamo. *Instantaneous, Comprehensible, and Fixable
+1. T. Kräuter, P. Stünkel, A. Rutle, H. König, Y. Lamo. *Blazingly Fast, Comprehensible, and Fixable
    Soundness Checking of Realistic BPMN Models.* arXiv:2407.03965, 2024.
 2. Z. Zhang, F. Ni, J. Liu, N. Chen, X. Zhou. *Collaborative Modeling of BPMN and HCPN: Formal Mapping
    and Iterative Evolution of Process Models for Scenario Changes.* Information 16(4):323, 2025.

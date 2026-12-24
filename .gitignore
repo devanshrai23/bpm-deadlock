@@ -22,3 +22,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Base papers (publisher PDFs, kept locally only)
+base papers/
