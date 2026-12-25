@@ -107,7 +107,7 @@ loan approval models, including one with five interacting defects that is repair
 Section~\ref{sec:lit} reviews the literature and states the research gap. Section~\ref{sec:method}
 presents the proposed methodology: the Petri-net definitions, the six steps and the tool that implements them.
 Section~\ref{sec:eval} evaluates the tool on our own models, on generated and public models and with several
-concurrent cases, Section~\ref{sec:disc} discusses the results against the
+concurrent cases, and compares the results with existing works; Section~\ref{sec:disc} discusses the results against the
 research gap, and Section~\ref{sec:concl} concludes. The source code, models and results are available on
 GitHub~\cite{bpmdeadlock}.
 
@@ -253,33 +253,57 @@ re-analysed in Step~6 (G3).
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=5mm and 5.5mm,
-  box/.style={draw=blue!55!black, fill=blue!5, rounded corners=2pt, align=center, text width=2.85cm,
-              minimum height=1.75cm, font=\footnotesize},
+  font=\footnotesize,
+  box/.style={draw=blue!55!black, fill=blue!5, rounded corners=2pt, align=flush left, text width=3.3cm,
+              minimum height=3.05cm, inner sep=4pt},
   fixbox/.style={box, draw=orange!75!black, fill=orange!7},
-  endbox/.style={box, draw=green!45!black, fill=green!7, text width=2.35cm},
-  dec/.style={diamond, draw, aspect=1.5, align=center, font=\footnotesize, inner sep=1.5pt},
+  endbox/.style={box, draw=green!45!black, fill=green!7},
+  phase/.style={font=\scriptsize\bfseries\sffamily, text=black!55, inner sep=2pt},
+  dec/.style={diamond, draw, aspect=1.3, align=center, inner sep=0.5pt, font=\footnotesize},
+  lab/.style={font=\scriptsize\itshape, text=black!70},
   arr/.style={-{Stealth[length=2.2mm]}, thick}]
-\node[box] (s1) {\textbf{1. Process model}\\[1pt] BPMN 2.0 file with resources, durations and branch probabilities};
-\node[box, right=of s1] (s2) {\textbf{2. Petri net}\\[1pt] flows and resources become places; mapping check~\cite{zhang}};
-\node[box, right=of s2] (s3) {\textbf{3. Detection}\\[1pt] patterns P1--P6; state space: soundness and safeness~\cite{kraeuter}};
-\node[dec, right=of s3] (d) {sound?};
-\node[endbox, right=of d] (out) {\textbf{Verified model}\\[1pt] timed simulation of the final model};
-\path (d.south) ++(0.9cm,-12mm) coordinate (c4);
-\node[fixbox, anchor=north] (s4) at (c4) {\textbf{4. Cause}\\[1pt] witness trace, waiting elements; empty siphon traced to BPMN tasks};
-\node[fixbox] (s5) at (s3 |- s4) {\textbf{5. Repair}\\[1pt] gateway quick fix (two candidates), control place~\cite{wang} or manual redesign};
-\node[fixbox] (s6) at (s2 |- s4) {\textbf{6. Re-check}\\[1pt] change operations~\cite{zhang}; good states kept by the repair};
-\draw[arr] (s1) -- (s2);
-\draw[arr] (s2) -- (s3);
-\draw[arr] (s3) -- (d);
-\draw[arr] (d) -- node[above, font=\scriptsize] {yes} (out);
-\draw[arr] (d.south) -- node[left, font=\scriptsize] {no} (d.south |- s4.north);
-\draw[arr] (s4) -- (s5);
-\draw[arr] (s5) -- (s6);
-\draw[arr] (s6) -- node[left, font=\scriptsize, align=right] {changed\\ model} (s2);
+% top row: input, conversion, detection, decision, output
+\node[box] (in) at (0,0) {\textbf{1. Process model}\\[3pt]
+  BPMN 2.0 file (XML) with tasks, gateways, events, pools and message flows\\[3pt]
+  annotations: shared resources, task durations, branch probabilities};
+\node[box] (conv) at (4.05,0) {\textbf{2. Petri-net mapping}\\[3pt]
+  sequence flow $\to$ place\\ task, gateway $\to$ transition\\ resource $\to$ resource place\\
+  message flow $\to$ buffer place\\[3pt] check: all elements mapped};
+\node[box] (det) at (8.1,0) {\textbf{3. Detection}\\[3pt]
+  (a) structural check for error patterns P1--P6\\[3pt]
+  (b) state-space search for deadlocks; soundness and safeness checked};
+\node[dec] (d) at (11.05,0) {sound?};
+\node[endbox] (out) at (14.05,0) {\textbf{Verified model}\\[3pt]
+  soundness report\\ corrected BPMN file\\ control places\\[3pt] timed simulation: completion rate and cycle time};
+% bottom row: diagnosis, repair, re-verification
+\node[fixbox] (cause) at (12.5,-4.1) {\textbf{4. Diagnosis}\\[3pt]
+  trace to every dead state\\[3pt] waiting elements marked in the diagram\\[3pt] emptied siphon traced to tasks and resources};
+\node[fixbox] (rep) at (8.1,-4.1) {\textbf{5. Repair}\\[3pt]
+  gateway type corrected in the BPMN file\\[3pt] control place prevents a circular wait\\[3pt]
+  redesign proposed for dead ends};
+\node[fixbox] (re) at (4.05,-4.1) {\textbf{6. Re-verification}\\[3pt]
+  changed model mapped and analysed again\\[3pt] model changes listed\\[3pt] good states kept are counted};
+% phase headings
+\node[phase, above=1pt of in] {INPUT};
+\node[phase, above=1pt of conv] {CONVERSION};
+\node[phase, above=1pt of det] {DETECTION};
+\node[phase, above=1pt of out] {OUTPUT};
+\node[phase, below=1pt of cause] {DIAGNOSIS};
+\node[phase, below=1pt of rep] {PREVENTION};
+\node[phase, below=1pt of re] {VERIFICATION};
+% arrows
+\draw[arr] (in) -- (conv);
+\draw[arr] (conv) -- (det);
+\draw[arr] (det) -- (d);
+\draw[arr] (d) -- node[lab, above] {yes} (out);
+\draw[arr] (d.south) -- node[lab, left] {no} (d.south |- cause.north);
+\draw[arr] (cause) -- (rep);
+\draw[arr] (rep) -- (re);
+\draw[arr] (re) -- node[lab, left, align=right] {repeated\\ until sound} (conv);
 \end{tikzpicture}
-\caption{Proposed methodology. Steps 1--3 map and analyse the model; when it is not sound, Steps 4--6 explain the
-deadlock, repair the model and send it back to Step~2.}
+\caption{Proposed methodology. A BPMN model with its resources is mapped to a Petri net and analysed (Steps 1--3).
+A sound model is reported and simulated; otherwise the dead states are explained, the model is repaired and the
+repaired model is analysed again (Steps 4--6), until it is sound.}
 \label{fig:framework}
 \end{figure*}
 
@@ -493,7 +517,8 @@ The evaluation asks four questions. Does the tool find and repair the defects in
 the behaviour that already worked? What happens when several defects interact in one model? And do the verdicts
 and running times hold up against pm4py and against the benchmark of~\cite{kraeuter}? Section~\ref{sec:testset}
 then repeats the main measurements on 240 generated models with known defects, Section~\ref{sec:public} on
-published models, and Section~\ref{sec:cases} with several concurrent cases.
+published models, and Section~\ref{sec:cases} with several concurrent cases;
+Section~\ref{sec:compare} compares the results with those of existing works.
 
 \subsection{Models}
 The evaluation set contains 16 BPMN 2.0 models. Six are loan approval models arranged to introduce process
@@ -859,6 +884,80 @@ none of 1\,000 runs completed without a control place: because every enabled tas
 branches take their first resource at time zero and the circular wait always occurs. With the control place
 added, all runs completed.
 
+\subsection{Comparison with Existing Works}
+\label{sec:compare}
+Table~\ref{tab:compare} sets these results against those reported by three of the closest works and against
+pm4py, which we ran on the same models. Times taken from other papers were measured on other hardware and are
+given for orientation only; the pm4py times were measured on our machine.
+
+\textbf{Kr\"auter et al.~\cite{kraeuter}.} On their parallel-branch benchmark our state counts exceed theirs by
+exactly one in every configuration (Table~\ref{tab:bench}), so both encodings are equally compact. Their Rust
+implementation is faster: it explores 9\,264 states in 11~ms, against 259~ms for our Python code. Both
+checkers stay well within the 500~ms bound on their eight realistic models (at most 10~ms in~\cite{kraeuter},
+under 33~ms here), and our verdicts match theirs on seven. The difference lies in what is checked. Their checker
+has no notion of shared resources, so the 20 circular-wait models of our test set and the deadlocks of M5, D4
+and C1 cannot be expressed in it. Their quick fixes are re-checked, but the behaviour they remove is not
+measured, whereas every repair here is re-analysed and every control place kept all good states.
+
+\textbf{Armiawan et al.~\cite{armiawan}.} On 30 generated collaborations their tool detected 14 of the 15
+faulty models and reports the first deadlock of each. On our 240 generated models the state-space analysis
+detected 119 of 120 faulty models and reported every dead marking with its trace, the BPMN elements involved
+and a repair. They report 0.15~s for models with about 850 states and 2.10~s for about 12\,400 states; our
+analysis took a median of 16~ms on the largest generated models and 0.26~s for 9\,265 states, about six times
+as many states per second on different hardware.
+
+\textbf{Wang et al.~\cite{wang}.} Their controller is proved maximally permissive for S$^4$PR nets and is shown
+on two nets with 17 and 282 states. Our control places are checked by measurement rather than proof, but on
+many more nets: on the 20 circular-wait test models (3\,307 good states) and on M5, D4 and Ward visits with up
+to three cases (up to 715 good states), none was lost. Their mixed-integer siphon detection avoids building
+the reachability graph and scales better than our enumeration of minimal siphons.
+
+\textbf{pm4py.} On the same 240 models and machine, pm4py's WOFLAN check detected 100 of the 120 faulty models,
+missing every resource deadlock, and took a median of 97, 252 and 698~ms per size group against 2.6, 8.3 and
+16.2~ms for our analysis, 30 to 43 times longer.
+
+Zhang et al.~\cite{zhang} report neither a detection rate nor running times; they verify two case studies in
+CPN Tools. Overall, our tool detects more kinds of deadlock than any of the compared works, also repairs them
+and measures the cost of each repair, and analyses models faster than pm4py and than the tool
+of~\cite{armiawan}. It is slower than the Rust checker of~\cite{kraeuter} in absolute time, but it finished
+within 500~ms on 98.7\% of the public models.
+
+\begin{table*}[t]
+\caption{Reported Results of Existing Works and Ours}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|L{0.11\textwidth}|L{0.17\textwidth}|L{0.15\textwidth}|L{0.18\textwidth}|L{0.15\textwidth}|L{0.15\textwidth}|}
+\hline
+\textbf{Work} & \textbf{Evaluation data} & \textbf{Faulty models detected} & \textbf{Analysis time} &
+\textbf{Resource deadlocks} & \textbf{Repair and its cost} \\
+\hline
+Kr\"auter et al.~\cite{kraeuter} & 500 generated models; parallel-branch benchmark; 8 realistic models &
+verdicts per property on 8 realistic models & 1--10~ms per realistic model; 11~ms for 9\,264 states &
+not modelled & quick fixes, re-checked; behaviour lost not measured \\
+\hline
+Zhang et al.~\cite{zhang} & 2 case studies & not reported & not reported & not modelled & none \\
+\hline
+Wang et al.~\cite{wang} & 2 Petri nets (17 and 282 states) & -- (prevention only) & not reported &
+prevented by control places & maximal permissiveness proved \\
+\hline
+Armiawan et al.~\cite{armiawan} & 30 generated models & 14 of 15; first deadlock only &
+0.02--2.10~s for 45--12\,400 states & not modelled & none \\
+\hline
+pm4py WOFLAN (run here) & our 240 generated models & 100 of 120 & median 97--698~ms & not modelled & none \\
+\hline
+\textbf{This work} & 16 own, 240 generated, 8 of~\cite{kraeuter} and 3\,732 public models &
+119 of 120; every dead marking with its trace & median 2.6--16.2~ms; 0.26~s for 9\,265 states &
+detected and prevented, for one to three cases & every repair re-analysed; all good states kept \\
+\hline
+\multicolumn{6}{l}{\scriptsize Times from other papers were measured on their own hardware; pm4py and this work
+on the same machine.}
+\end{tabular}
+\label{tab:compare}
+\end{center}
+\end{table*}
+
 \section{Discussion}
 \label{sec:disc}
 The results can be checked against the gaps of Section~\ref{sec:gap}. For G1, the circular waits in M5, D4 and C1
@@ -870,7 +969,7 @@ alternatives were reported but not applied because they change what the business
 
 Against the closest works (Table~\ref{tab:cap}), ours is the only one that
 combines BPMN, shared resources, repair and a check that the repair keeps good states; unlike the other BPMN
-checkers, it also analyses several cases competing for the same resources, as the nets of~\cite{wang} do.
+checkers, it also analyses several cases competing for the same resources, as the nets of~\cite{wang} do. Section~\ref{sec:compare} compares the measured results.
 
 C1 demonstrates why the framework repeats its analysis after every repair. Reachability exploration initially
 reveals only defects on paths that can be reached; other errors may remain hidden behind dead transitions until
@@ -932,11 +1031,10 @@ Business Process Management course for their feedback, particularly
 their suggestions to explore recent literature and examine a process
 model containing several interacting defects.
 
-\clearpage
-\IEEEtriggeratref{13}
+\IEEEtriggeratref{14}
 \begin{thebibliography}{00}
 \bibitem{bpmn} Object Management Group, ``Business Process Model and Notation (BPMN), version 2.0,'' 2011.
-\bibitem{kraeuter} T. Kr\"auter, P. St\"unkel, A. Rutle, H. K\"onig, and Y. Lamo, ``Blazingly fast,
+\bibitem{kraeuter} T. Kr\"auter, P. St\"unkel, A. Rutle, H. K\"onig, and Y. Lamo, ``Instantaneous,
 comprehensible, and fixable soundness checking of realistic BPMN models,'' 2024, arXiv:2407.03965. [Online].
 Available: \url{https://arxiv.org/abs/2407.03965}
 \bibitem{zhang} Z. Zhang, F. Ni, J. Liu, N. Chen, and X. Zhou, ``Collaborative modeling of BPMN and HCPN: Formal
